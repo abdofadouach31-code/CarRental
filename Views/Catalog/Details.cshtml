@@ -1,0 +1,36 @@
+﻿@model Car
+@{
+    ViewData["Title"] = Model.Brand + " " + Model.Model;
+}
+
+<a asp-action="Index" class="btn btn-link ps-0 mb-3">&larr; Retour au catalogue</a>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        @if (Model.ImagePath is not null)
+        {
+            <img src="@Model.ImagePath" alt="@Model.Brand @Model.Model" class="img-fluid rounded" />
+        }
+        else
+        {
+            <div class="bg-secondary-subtle d-flex align-items-center justify-content-center text-muted rounded" style="height:300px">Pas d'image</div>
+        }
+    </div>
+    <div class="col-md-6">
+        <h1>@Model.Brand @Model.Model</h1>
+        <p class="fs-4 text-primary">@Model.PricePerDay.ToString("0.##") DH / jour</p>
+
+        <dl class="row">
+            <dt class="col-5">@Html.DisplayNameFor(m => m.Category)</dt>
+            <dd class="col-7">@Model.Category?.Name</dd>
+            <dt class="col-5">@Html.DisplayNameFor(m => m.Year)</dt>
+            <dd class="col-7">@Model.Year</dd>
+            <dt class="col-5">@Html.DisplayNameFor(m => m.Transmission)</dt>
+            <dd class="col-7">@Html.DisplayFor(m => m.Transmission)</dd>
+            <dt class="col-5">@Html.DisplayNameFor(m => m.Fuel)</dt>
+            <dd class="col-7">@Html.DisplayFor(m => m.Fuel)</dd>
+            <dt class="col-5">@Html.DisplayNameFor(m => m.Seats)</dt>
+            <dd class="col-7">@Model.Seats</dd>
+        </dl>
+    </div>
+</div>
