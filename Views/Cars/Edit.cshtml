@@ -1,0 +1,16 @@
+﻿@model Car
+@{
+    ViewData["Title"] = "Modifier la voiture";
+}
+
+<h1>Modifier la voiture</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    <partial name="_CarForm" />
+    <button class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-link">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

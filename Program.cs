@@ -17,6 +17,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles(); // serves images uploaded while the app is running
+app.UseRequestLocalization("en-US"); // decimals always use a dot (250.50), so form and validation agree
 app.UseRouting();
 app.UseAuthorization();
 
