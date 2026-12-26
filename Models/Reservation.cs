@@ -3,7 +3,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CarRental.Models;
 
-public enum ReservationStatus { Pending, Confirmed, Cancelled, Completed }
+public enum ReservationStatus
+{
+    [Display(Name = "En attente")] Pending,
+    [Display(Name = "Confirmée")] Confirmed,
+    [Display(Name = "Annulée")] Cancelled,
+    [Display(Name = "Terminée")] Completed
+}
 
 public class Reservation
 {

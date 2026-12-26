@@ -32,5 +32,9 @@
             <dt class="col-5">@Html.DisplayNameFor(m => m.Seats)</dt>
             <dd class="col-7">@Model.Seats</dd>
         </dl>
+        @if (!User.IsInRole("Admin"))
+        {
+            <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@Model.Id" class="btn btn-primary btn-lg">Réserver</a>
+        }
     </div>
 </div>

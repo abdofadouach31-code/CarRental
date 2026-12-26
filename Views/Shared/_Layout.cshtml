@@ -23,6 +23,12 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Catalog" asp-action="Index">Nos voitures</a>
                         </li>
+                        @if (User.IsInRole("Client"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav align-items-md-center">
                         @if (User.IsInRole("Admin"))

@@ -1,0 +1,32 @@
+﻿@model ReservationCreateViewModel
+@{
+    ViewData["Title"] = "Réserver";
+    var car = Model.Car!;
+}
+
+<h1>Réserver @car.Brand @car.Model</h1>
+<p class="text-muted">@car.PricePerDay.ToString("0.##") DH / jour</p>
+
+<form asp-action="Create" method="post" class="col-md-5">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="CarId" />
+
+    <div class="mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary">Réserver</button>
+    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@car.Id" class="btn btn-link">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
