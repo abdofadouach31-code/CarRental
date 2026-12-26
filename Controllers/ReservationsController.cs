@@ -15,7 +15,7 @@ public class ReservationsController(AppDbContext db) : Controller
 
         return View(await db.Reservations
             .Include(r => r.Car)
-            .Where(r => r.UserId == userId)
+            .Where(r => r.UserId == userId && r.Status != ReservationStatus.Cancelled)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync());
     }
@@ -68,6 +68,26 @@ public class ReservationsController(AppDbContext db) : Controller
         await db.SaveChangesAsync();
 
         TempData["Success"] = "Réservation enregistrée. Elle est en attente de confirmation.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var reservation = await db.Reservations.FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId);
+        if (reservation is null) return NotFound();
+
+        if (!reservation.CanCancel)
+        {
+            TempData["Error"] = "Cette réservation ne peut plus être annulée.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        reservation.Status = ReservationStatus.Cancelled;
+        await db.SaveChangesAsync();
+
+        TempData["Success"] = "Réservation annulée.";
         return RedirectToAction(nameof(Index));
     }
 

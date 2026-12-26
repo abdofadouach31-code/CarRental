@@ -7,7 +7,7 @@
 <h1>Réserver @car.Brand @car.Model</h1>
 <p class="text-muted">@car.PricePerDay.ToString("0.##") DH / jour</p>
 
-<form asp-action="Create" method="post" class="col-md-5">
+<form id="booking" asp-action="Create" method="post" class="col-md-5" data-price="@car.PricePerDay.ToString("0.##")">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <input type="hidden" asp-for="CarId" />
 
@@ -22,11 +22,29 @@
         <span asp-validation-for="EndDate" class="text-danger"></span>
     </div>
 
+    <p id="estimate" class="fs-5 fw-bold text-primary"></p>
+
     <button class="btn btn-primary">Réserver</button>
     <a asp-controller="Catalog" asp-action="Details" asp-route-id="@car.Id" class="btn btn-link">Annuler</a>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-}
+    <script>
+        const form = document.getElementById("booking");
+        const start = document.getElementById("StartDate");
+        const end = document.getElementById("EndDate");
+        const estimate = document.getElementById("estimate");
+        const price = Number(form.dataset.price);
 
+        function updateEstimate() {
+            // the server uses the same rule: days = end date minus start date
+            const days = Math.round((new Date(end.value) - new Date(start.value)) / 86400000);
+            estimate.textContent = days > 0 ? `${days} jour(s) × ${price} DH = ${days * price} DH` : "";
+        }
+
+        start.addEventListener("change", updateEstimate);
+        end.addEventListener("change", updateEstimate);
+        updateEstimate();
+    </script>
+}

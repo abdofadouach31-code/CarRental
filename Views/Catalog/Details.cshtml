@@ -32,6 +32,31 @@
             <dt class="col-5">@Html.DisplayNameFor(m => m.Seats)</dt>
             <dd class="col-7">@Model.Seats</dd>
         </dl>
+        @{
+            var bookings = (List<Reservation>)ViewBag.Bookings;
+            var busyNow = bookings.Any(b => b.StartDate <= DateTime.Today && b.EndDate > DateTime.Today);
+        }
+
+        @if (busyNow)
+        {
+            <p><span class="badge text-bg-danger">Louée actuellement</span></p>
+        }
+        else
+        {
+            <p><span class="badge text-bg-success">Disponible aujourd'hui</span></p>
+        }
+
+        @if (bookings.Count > 0)
+        {
+            <p class="mb-1 fw-bold">Périodes déjà réservées :</p>
+            <ul>
+                @foreach (var b in bookings)
+                {
+                    <li>du @b.StartDate.ToString("dd/MM/yyyy") au @b.EndDate.ToString("dd/MM/yyyy")</li>
+                }
+            </ul>
+        }
+
         @if (!User.IsInRole("Admin"))
         {
             <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@Model.Id" class="btn btn-primary btn-lg">Réserver</a>

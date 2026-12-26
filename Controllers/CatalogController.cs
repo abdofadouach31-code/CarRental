@@ -18,7 +18,13 @@ public class CatalogController(AppDbContext db) : Controller
         var car = await db.Cars
             .Include(c => c.Category)
             .FirstOrDefaultAsync(c => c.Id == id && c.IsActive);
+        if (car is null) return NotFound();
 
-        return car is null ? NotFound() : View(car);
+        ViewBag.Bookings = await db.Reservations
+            .Where(r => r.CarId == id && r.Status != ReservationStatus.Cancelled && r.EndDate > DateTime.Today)
+            .OrderBy(r => r.StartDate)
+            .ToListAsync();
+
+        return View(car);
     }
 }

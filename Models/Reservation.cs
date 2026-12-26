@@ -34,4 +34,8 @@ public class Reservation
     public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    [NotMapped]
+    public bool CanCancel =>
+    Status is ReservationStatus.Pending or ReservationStatus.Confirmed && StartDate > DateTime.Today;
 }
