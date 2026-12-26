@@ -47,6 +47,10 @@
     @if (Model.ImagePath is not null)
     {
         <img src="@Model.ImagePath" alt="Image actuelle" class="d-block mb-2" style="max-height:120px" />
+        <div class="form-check mb-2">
+            <input type="checkbox" name="removeImage" value="true" id="removeImage" class="form-check-input" />
+            <label for="removeImage" class="form-check-label">Supprimer l'image</label>
+        </div>
     }
     <input type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
 </div>

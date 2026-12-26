@@ -11,9 +11,9 @@ public class CarsController(AppDbContext db, IWebHostEnvironment env) : Controll
 {
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
 
-    public async Task<IActionResult> Index() =>
-        View(await db.Cars.Include(c => c.Category).OrderBy(c => c.Brand).ThenBy(c => c.Model).ToListAsync());
-
+    public async Task<IActionResult> Index(int page = 1) =>
+    View(await PaginatedList<Car>.CreateAsync(
+        db.Cars.Include(c => c.Category).OrderBy(c => c.Brand).ThenBy(c => c.Model), page, 10));
     public async Task<IActionResult> Create()
     {
         await LoadCategories();
@@ -50,7 +50,7 @@ public class CarsController(AppDbContext db, IWebHostEnvironment env) : Controll
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, IFormFile? image)
+    public async Task<IActionResult> Edit(int id, IFormFile? image, bool removeImage)
     {
         var car = await db.Cars.FindAsync(id);
         if (car is null) return NotFound();
@@ -66,13 +66,16 @@ public class CarsController(AppDbContext db, IWebHostEnvironment env) : Controll
             await LoadCategories();
             return View(car);
         }
-
         if (image is { Length: > 0 })
         {
             DeleteImage(car.ImagePath);
             car.ImagePath = await SaveImage(image);
         }
-
+        else if (removeImage)
+        {
+            DeleteImage(car.ImagePath);
+            car.ImagePath = null;
+        }
         await db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
