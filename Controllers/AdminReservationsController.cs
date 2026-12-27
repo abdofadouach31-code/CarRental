@@ -43,6 +43,28 @@ public class AdminReservationsController(AppDbContext db) : Controller
         return RedirectToAction(nameof(Index), new { status, page });
     }
 
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id, ReservationStatus? status, int page = 1)
+    {
+        var reservation = await db.Reservations.FindAsync(id);
+        if (reservation is null) return NotFound();
+
+        if (reservation.Status == ReservationStatus.Cancelled)
+        {
+            db.Reservations.Remove(reservation);
+            await db.SaveChangesAsync();
+            TempData["Success"] = "Réservation supprimée.";
+        }
+        else
+        {
+            TempData["Error"] = "Seules les réservations annulées peuvent être supprimées.";
+        }
+
+        return RedirectToAction(nameof(Index), new { status, page });
+    }
+
+
     private static bool IsAllowed(ReservationStatus from, ReservationStatus to) =>
         (from, to) is (ReservationStatus.Pending, ReservationStatus.Confirmed)
             or (ReservationStatus.Pending, ReservationStatus.Cancelled)

@@ -75,6 +75,14 @@ else
                                 </button>
                             </form>
                         }
+                        else if (r.Status == ReservationStatus.Cancelled)
+                        {
+                            <form asp-action="Delete" asp-route-id="@r.Id" asp-route-status="@current"
+                                  asp-route-page="@Model.PageIndex" method="post"
+                                  onsubmit="return confirm('Supprimer définitivement cette réservation ?')">
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        }
                     </td>
                 </tr>
             }
