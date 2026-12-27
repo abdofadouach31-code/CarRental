@@ -36,10 +36,13 @@
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administration</a>
                                 <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Catégories</a></li>
                                     <li><a class="dropdown-item" asp-controller="Cars" asp-action="Index">Voitures</a></li>
                                     <li><a class="dropdown-item" asp-controller="AdminReservations" asp-action="Index">Réservations</a></li>
                                     <li><a class="dropdown-item" asp-controller="Clients" asp-action="Index">Clients</a></li>
+
                                 </ul>
                             </li>
                         }

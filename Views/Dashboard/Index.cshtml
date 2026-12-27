@@ -1,0 +1,89 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<h1 class="mb-4">Tableau de bord</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Voitures</div>
+                <div class="display-6">@Model.TotalCars</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Réservations actives</div>
+                <div class="display-6">@Model.ActiveReservations</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <div class="text-muted">Revenu du mois</div>
+                <div class="display-6">@Model.MonthlyRevenue.ToString("0.##") DH</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Réservations par mois</h2>
+                <canvas id="monthlyChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Voitures les plus louées</h2>
+                @if (Model.TopCars.Count == 0)
+                {
+                    <p class="text-muted mb-0">Aucune réservation confirmée pour le moment.</p>
+                }
+                else
+                {
+                    <ol class="mb-0">
+                        @foreach (var c in Model.TopCars)
+                        {
+                            <li>@c.Name <span class="badge text-bg-secondary">@c.Count</span></li>
+                        }
+                    </ol>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<p class="text-muted small mt-3">
+    Revenu, classement et graphique : réservations confirmées et terminées uniquement.
+</p>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById("monthlyChart"), {
+            type: "bar",
+            data: {
+                labels: @Json.Serialize(Model.MonthLabels),
+                datasets: [{
+                    label: "Réservations",
+                    data: @Json.Serialize(Model.MonthCounts),
+                    backgroundColor: "#0d6efd"
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    </script>
+}
