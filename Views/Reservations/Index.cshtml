@@ -38,7 +38,7 @@ else
                         @if (r.CanCancel)
                         {
                             <form asp-action="Cancel" asp-route-id="@r.Id" method="post"
-                                  onsubmit="return confirm('Annuler cette réservation ?')">
+                                  data-confirm="Annuler cette réservation ?">
                                 <button class="btn btn-sm btn-outline-danger">Annuler</button>
                             </form>
                         }

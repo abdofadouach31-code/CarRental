@@ -1,0 +1,17 @@
+﻿@model int
+@{
+    ViewData["Title"] = "Erreur " + Model;
+    var message = Model switch
+    {
+        404 => "La page demandée est introuvable.",
+        403 => "Vous n'avez pas accès à cette page.",
+        400 => "La requête est invalide ou a expiré. Rechargez la page et réessayez.",
+        _ => "Une erreur est survenue."
+    };
+}
+
+<div class="text-center py-5">
+    <h1 class="display-1 text-muted">@Model</h1>
+    <p class="lead">@message</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l'accueil</a>
+</div>

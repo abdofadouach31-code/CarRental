@@ -8,38 +8,50 @@
     <a asp-action="Create" class="btn btn-primary">Ajouter</a>
 </div>
 
-<table class="table table-striped align-middle">
-    <thead>
-        <tr>
-            <th></th>
-            <th>Voiture</th>
-            <th>Catégorie</th>
-            <th>Prix / jour</th>
-            <th>Active</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var c in Model.Items)
-        {
-            <tr>
-                <td>
-                    @if (c.ImagePath is not null)
-                    {
-                        <img src="@c.ImagePath" alt="@c.Brand @c.Model" style="height:40px" />
-                    }
-                </td>
-                <td>@c.Brand @c.Model (@c.Year)</td>
-                <td>@c.Category?.Name</td>
-                <td>@c.PricePerDay.ToString("0.##") DH</td>
-                <td>@(c.IsActive ? "Oui" : "Non")</td>
-                <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
-                    <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+@if (Model.TotalCount == 0)
+{
+    <p class="text-muted">Aucune voiture pour le moment.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Voiture</th>
+                    <th>Catégorie</th>
+                    <th>Prix / jour</th>
+                    <th>Active</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            @if (c.ImagePath is not null)
+                            {
+                                <img src="@c.ImagePath" alt="@c.Brand @c.Model" style="height:40px" />
+                            }
+                        </td>
+                        <td>@c.Brand @c.Model (@c.Year)</td>
+                        <td>@c.Category?.Name</td>
+                        <td>@c.PricePerDay.ToString("0.##") DH</td>
+                        <td>@(c.IsActive ? "Oui" : "Non")</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                  data-confirm="Supprimer @c.Brand @c.Model ? Cette action est définitive.">
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
 <partial name="_Pager" model="Model" />

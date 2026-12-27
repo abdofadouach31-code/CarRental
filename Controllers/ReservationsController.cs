@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Data;
+using System.Security.Claims;
 using CarRental.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,9 @@ public class ReservationsController(AppDbContext db) : Controller
         var start = model.StartDate!.Value;
         var end = model.EndDate!.Value;
 
+        // the check and the insert are one unit: two simultaneous requests cannot both succeed
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
         // two periods overlap when each one starts before the other ends
         var isTaken = await db.Reservations.AnyAsync(r =>
             r.CarId == car.Id
@@ -66,6 +70,7 @@ public class ReservationsController(AppDbContext db) : Controller
             TotalPrice = (end - start).Days * car.PricePerDay
         });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         TempData["Success"] = "Réservation enregistrée. Elle est en attente de confirmation.";
         return RedirectToAction(nameof(Index));

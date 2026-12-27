@@ -27,7 +27,8 @@ public class AccountController(
         var result = await userManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+            foreach (var error in result.Errors.Select(e => e.Description).Distinct())
+                ModelState.AddModelError("", error);
             return View(model);
         }
 
@@ -45,6 +46,11 @@ public class AccountController(
 
         var result = await signInManager.PasswordSignInAsync(
             model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError("", "Compte bloqué après trop d'échecs. Réessayez dans 5 minutes.");
+            return View(model);
+        }
 
         if (!result.Succeeded)
         {
