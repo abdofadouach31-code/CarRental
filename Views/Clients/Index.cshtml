@@ -1,0 +1,33 @@
+﻿@model PaginatedList<ClientListItem>
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<h1 class="mb-3">Clients</h1>
+
+@if (Model.TotalCount == 0)
+{
+    <p class="text-muted">Aucun client inscrit.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Permis</th><th>Réservations</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.Items)
+            {
+                <tr>
+                    <td>@c.FullName</td>
+                    <td>@c.Email</td>
+                    <td>@c.Phone</td>
+                    <td>@c.DriverLicenseNumber</td>
+                    <td>@c.ReservationCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<partial name="_Pager" model="Model" />
