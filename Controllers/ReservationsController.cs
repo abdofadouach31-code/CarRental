@@ -49,11 +49,9 @@ public class ReservationsController(AppDbContext db) : Controller
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         // two periods overlap when each one starts before the other ends
-        var isTaken = await db.Reservations.AnyAsync(r =>
-            r.CarId == car.Id
-            && r.Status != ReservationStatus.Cancelled
-            && r.StartDate < end
-            && r.EndDate > start);
+        var isTaken = await db.Reservations
+    .Where(r => r.CarId == car.Id)
+    .AnyAsync(ReservationRules.Overlaps(start, end));
 
         if (isTaken)
         {
@@ -67,7 +65,7 @@ public class ReservationsController(AppDbContext db) : Controller
             UserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
             StartDate = start,
             EndDate = end,
-            TotalPrice = (end - start).Days * car.PricePerDay
+            TotalPrice = ReservationRules.CalculateTotal(start, end, car.PricePerDay)
         });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();

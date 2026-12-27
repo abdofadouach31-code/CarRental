@@ -16,5 +16,14 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
-
+	<ItemGroup>
+		<Compile Remove="CarRental.Tests\**" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Compile Include="CarRental.Tests\AvailabilityTests.cs" />
+	  <Compile Include="CarRental.Tests\PriceCalculationTests.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="CarRental.Tests\**" />
+	</ItemGroup>
 </Project>
