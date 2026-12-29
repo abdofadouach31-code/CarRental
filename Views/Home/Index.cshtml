@@ -1,24 +1,262 @@
-﻿@{
-    ViewData["Title"] = "Accueil";
+@model List<Car>
+@{
+    ViewData["Title"] = L.T("Accueil", "Home");
+    var heroCar = Model.FirstOrDefault(c => c.ImagePath is not null);
+    var totalCars = (int)(ViewBag.TotalCars ?? 0);
+    var totalReviews = (int)(ViewBag.TotalReviews ?? 0);
+    var avgRating = (double)(ViewBag.AvgRating ?? 0.0);
 }
 
-<section class="p-5 mb-4 bg-light rounded-3 text-center">
-    <h1 class="display-5 fw-bold">Louez la voiture qu'il vous faut</h1>
-    <p class="lead">Citadines, berlines et SUV à prix clairs, réservables en ligne.</p>
-    <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary btn-lg">Voir nos voitures</a>
+<section class="hero-section">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <span class="hero-eyebrow">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                @L.T("Mobilité simple & transparente", "Simple & transparent mobility")
+            </span>
+            <h1 class="hero-title">@L.T("Louez la voiture qu'il vous faut", "Rent the right car for your trip")</h1>
+            <p class="hero-subtitle">
+                @L.T(
+                    "Citadines, berlines et SUV entretenus avec soin, à prix clairs par jour et réservables en ligne en quelques clics.",
+                    "Well-maintained city cars, sedans and SUVs with clear daily pricing, ready to book online in seconds.")
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a asp-controller="Catalog" asp-action="Index" class="btn btn-accent btn-lg">
+                    <i class="bi bi-car-front-fill" aria-hidden="true"></i>
+                    @L.T("Voir nos voitures", "Browse our fleet")
+                </a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>
+                        @L.T("Créer un compte", "Create an account")
+                    </a>
+                }
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat-item">
+                    <span class="hero-stat-value tabular-nums">@totalCars+</span>
+                    <span class="hero-stat-label">@L.T("Véhicules prêts", "Vehicles ready")</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="hero-stat-value tabular-nums">@(totalReviews > 0 ? avgRating.ToString("0.0") : "5.0") <i class="bi bi-star-fill text-warning fs-6" aria-hidden="true"></i></span>
+                    <span class="hero-stat-label">@L.T($"{totalReviews} avis clients", $"{totalReviews} client reviews")</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="hero-stat-value">7j/7</span>
+                    <span class="hero-stat-label">@L.T("Assistance incluse", "Support included")</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 d-none d-lg-block">
+            @if (heroCar is not null)
+            {
+                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@heroCar.Id" class="hero-photo-card d-block text-decoration-none">
+                    <img src="@heroCar.ImagePath" alt="@heroCar.Brand @heroCar.Model" />
+                    <div class="hero-photo-caption">
+                        <div>
+                            <div class="small text-white-50">@L.T("Modèle populaire", "Popular pick") · @heroCar.Category?.Name</div>
+                            <div class="fw-bold text-white fs-5">@heroCar.Brand @heroCar.Model (@heroCar.Year)</div>
+                        </div>
+                        <span class="badge-pill bg-white text-navy fw-bold tabular-nums">@heroCar.PricePerDay.ToString("0.##") DH/@L.T("j", "day")</span>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
 </section>
 
-<div class="row text-center">
-    <div class="col-md-4 mb-3">
-        <h2 class="h5">Large choix</h2>
-        <p class="text-muted">Plusieurs catégories pour tous les budgets.</p>
+<section class="hero-search-card" aria-label="@L.T("Recherche rapide", "Quick search")">
+    <form asp-controller="Catalog" asp-action="Index" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="quick-brand" class="form-label">
+                    <i class="bi bi-search text-primary me-1" aria-hidden="true"></i> @L.T("Marque", "Brand")
+                </label>
+                <input id="quick-brand" name="Brand" type="text" class="form-control" placeholder="@L.T("Ex : Dacia, Renault, Peugeot...", "e.g. Dacia, Renault, Peugeot...")" />
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label for="quick-start" class="form-label">
+                    <i class="bi bi-calendar-event text-primary me-1" aria-hidden="true"></i> @L.T("Départ", "Pick-up")
+                </label>
+                <input id="quick-start" name="StartDate" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label for="quick-end" class="form-label">
+                    <i class="bi bi-calendar-check text-primary me-1" aria-hidden="true"></i> @L.T("Retour", "Return")
+                </label>
+                <input id="quick-end" name="EndDate" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary py-2">
+                    <i class="bi bi-arrow-right-circle" aria-hidden="true"></i> @L.T("Rechercher", "Search")
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+
+@if (Model.Count > 0)
+{
+    <section class="mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <h2 class="h4 mb-1">@L.T("Voitures populaires", "Popular cars")</h2>
+                <p class="text-muted mb-0 small">@L.T("Les véhicules les plus réservés par nos clients", "Most booked vehicles in our fleet")</p>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                @L.T("Voir tout le catalogue", "View full catalog") <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var c in Model)
+            {
+                var avg = c.Reviews.Count > 0 ? c.Reviews.Average(r => (double)r.Rating) : 0;
+                <div class="col">
+                    <article class="card card-lift car-card">
+                        <div class="car-card-media">
+                            @if (c.ImagePath is not null)
+                            {
+                                <img src="@c.ImagePath" alt="@c.Brand @c.Model" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="car-card-placeholder">
+                                    <i class="bi bi-car-front" aria-hidden="true"></i>
+                                    <span>@L.T("Pas d'image", "No photo")</span>
+                                </div>
+                            }
+                            @if (c.Category?.Name is not null)
+                            {
+                                <span class="car-card-category-badge">@c.Category.Name</span>
+                            }
+                            @if (c.Reviews.Count > 0)
+                            {
+                                <span class="car-card-rating-badge tabular-nums">
+                                    <i class="bi bi-star-fill text-warning" aria-hidden="true"></i>
+                                    @avg.ToString("0.0") <span class="opacity-75">(@c.Reviews.Count)</span>
+                                </span>
+                            }
+                        </div>
+                        <div class="card-body d-flex flex-column p-3 p-md-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <h3 class="h5 card-title mb-0">@c.Brand @c.Model</h3>
+                                <span class="badge-pill badge-soft-muted tabular-nums">@c.Year</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <span class="spec-chip"><i class="bi bi-gear" aria-hidden="true"></i> @L.EnumText(c.Transmission)</span>
+                                <span class="spec-chip"><i class="bi bi-fuel-pump" aria-hidden="true"></i> @L.EnumText(c.Fuel)</span>
+                                <span class="spec-chip"><i class="bi bi-people" aria-hidden="true"></i> @c.Seats @L.T("places", "seats")</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-top d-flex justify-content-between align-items-center px-3 px-md-4 py-3 mt-auto">
+                            <div>
+                                <div class="car-price-value">@c.PricePerDay.ToString("0.##") DH</div>
+                                <div class="car-price-unit">@L.T("par jour", "per day")</div>
+                            </div>
+                            <a asp-controller="Catalog" asp-action="Details" asp-route-id="@c.Id" class="btn btn-outline-primary">
+                                @L.T("Détails", "Details") <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-lift h-100 p-4">
+                <div class="icon-box icon-box-primary mb-3" aria-hidden="true">
+                    <i class="bi bi-car-front"></i>
+                </div>
+                <h2 class="h5 mb-2">@L.T("Large choix", "Wide selection")</h2>
+                <p class="text-muted mb-0">@L.T("Plusieurs catégories pour tous les budgets, des citadines économiques aux SUV familiaux.", "Categories for every budget, from economical city cars to spacious family SUVs.")</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-lift h-100 p-4">
+                <div class="icon-box icon-box-accent mb-3" aria-hidden="true">
+                    <i class="bi bi-tag-fill"></i>
+                </div>
+                <h2 class="h5 mb-2">@L.T("Prix transparents", "Transparent pricing")</h2>
+                <p class="text-muted mb-0">@L.T("Le prix par jour est affiché clairement sur chaque voiture et le total est estimé avant validation.", "Daily rates are clearly shown on every car with a live total estimate before booking.")</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-lift h-100 p-4">
+                <div class="icon-box icon-box-success mb-3" aria-hidden="true">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <h2 class="h5 mb-2">@L.T("Réservation en ligne", "Online booking")</h2>
+                <p class="text-muted mb-0">@L.T("Choisissez vos dates, vérifiez la disponibilité en temps réel et réservez en quelques clics.", "Pick your dates, check real-time availability on the calendar, and book in seconds.")</p>
+            </div>
+        </div>
     </div>
-    <div class="col-md-4 mb-3">
-        <h2 class="h5">Prix transparents</h2>
-        <p class="text-muted">Le prix par jour est affiché sur chaque voiture.</p>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="h4 mb-1">@L.T("Explorez par type de trajet", "Explore by driving style")</h2>
+            <p class="text-muted mb-0 small">@L.T("Filtrez rapidement le catalogue selon vos besoins", "Quickly filter the fleet to match your needs")</p>
+        </div>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-primary btn-sm">
+            @L.T("Tout voir", "See all") <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
     </div>
-    <div class="col-md-4 mb-3">
-        <h2 class="h5">Réservation en ligne</h2>
-        <p class="text-muted">Choisissez vos dates et réservez en quelques clics.</p>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <a asp-controller="Catalog" asp-action="Index" asp-route-Transmission="0" class="category-tile">
+                <span class="icon-box icon-box-primary" aria-hidden="true"><i class="bi bi-gear"></i></span>
+                <div>
+                    <div class="fw-semibold">@L.T("Manuelle", "Manual")</div>
+                    <div class="small text-muted">@L.T("Économique & agile", "Economical & agile")</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a asp-controller="Catalog" asp-action="Index" asp-route-Transmission="1" class="category-tile">
+                <span class="icon-box icon-box-accent" aria-hidden="true"><i class="bi bi-sliders"></i></span>
+                <div>
+                    <div class="fw-semibold">@L.T("Automatique", "Automatic")</div>
+                    <div class="small text-muted">@L.T("Confort optimal", "Effortless comfort")</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a asp-controller="Catalog" asp-action="Index" asp-route-Fuel="1" class="category-tile">
+                <span class="icon-box icon-box-navy" aria-hidden="true"><i class="bi bi-fuel-pump"></i></span>
+                <div>
+                    <div class="fw-semibold">Diesel</div>
+                    <div class="small text-muted">@L.T("Idéal longs trajets", "Great for road trips")</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a asp-controller="Catalog" asp-action="Index" asp-route-Fuel="2" class="category-tile">
+                <span class="icon-box icon-box-success" aria-hidden="true"><i class="bi bi-ev-front"></i></span>
+                <div>
+                    <div class="fw-semibold">@L.T("Hybride", "Hybrid")</div>
+                    <div class="small text-muted">@L.T("Conduite douce & éco", "Smooth & eco drive")</div>
+                </div>
+            </a>
+        </div>
     </div>
-</div>
+</section>
+
+<section class="cta-banner">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <h2 class="h3 mb-2">@L.T("Prêt à prendre la route ?", "Ready to hit the road?")</h2>
+            <p class="mb-0">@L.T("Parcourez notre flotte disponible dès aujourd'hui et réservez votre véhicule en toute sérénité.", "Browse our available fleet today and reserve your next car with confidence.")</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-light btn-lg text-primary fw-semibold">
+                <i class="bi bi-grid" aria-hidden="true"></i> @L.T("Découvrir le catalogue", "Explore catalog")
+            </a>
+        </div>
+    </div>
+</section>

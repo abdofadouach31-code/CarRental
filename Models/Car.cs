@@ -60,4 +60,6 @@ public class Car
     public Category? Category { get; set; }
 
     public List<Reservation> Reservations { get; set; } = [];
+
+    public List<CarReview> Reviews { get; set; } = [];
 }

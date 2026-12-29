@@ -1,4 +1,4 @@
-﻿@model IPaginated
+@model IPaginated
 @{
     var query = Context.Request.Query
         .Where(q => q.Key != "page")
@@ -9,19 +9,25 @@
 
 @if (Model.TotalPages > 1)
 {
-    <nav>
-        <ul class="pagination justify-content-center">
+    <nav aria-label="Pagination" class="mt-4">
+        <ul class="pagination pagination-modern justify-content-center mb-0">
             <li class="page-item @(Model.PageIndex > 1 ? "" : "disabled")">
-                <a class="page-link" asp-all-route-data="PageRoute(Model.PageIndex - 1)">Précédent</a>
+                <a class="page-link" asp-all-route-data="PageRoute(Model.PageIndex - 1)" aria-label="@L.T("Page précédente", "Previous page")">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline">@L.T("Précédent", "Previous")</span>
+                </a>
             </li>
             @for (var i = 1; i <= Model.TotalPages; i++)
             {
                 <li class="page-item @(i == Model.PageIndex ? "active" : "")">
-                    <a class="page-link" asp-all-route-data="PageRoute(i)">@i</a>
+                    <a class="page-link tabular-nums" asp-all-route-data="PageRoute(i)" aria-current="@(i == Model.PageIndex ? "page" : null)">@i</a>
                 </li>
             }
             <li class="page-item @(Model.PageIndex < Model.TotalPages ? "" : "disabled")">
-                <a class="page-link" asp-all-route-data="PageRoute(Model.PageIndex + 1)">Suivant</a>
+                <a class="page-link" asp-all-route-data="PageRoute(Model.PageIndex + 1)" aria-label="@L.T("Page suivante", "Next page")">
+                    <span class="d-none d-sm-inline">@L.T("Suivant", "Next")</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
             </li>
         </ul>
     </nav>

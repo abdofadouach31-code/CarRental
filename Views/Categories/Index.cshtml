@@ -1,39 +1,63 @@
-﻿@model List<Category>
+@model List<Category>
 @{
-    ViewData["Title"] = "Catégories";
+    ViewData["Title"] = L.T("Catégories", "Categories");
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Catégories</h1>
-    <a asp-action="Create" class="btn btn-primary">Ajouter</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Catégories", "Categories")</h1>
+        <p class="page-header-subtitle">@L.T("Organisez les véhicules de votre catalogue par catégorie.", "Organize your catalog vehicles by category.")</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> @L.T("Ajouter", "Add")
+    </a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Aucune catégorie pour le moment.</p>
+    <div class="empty-state">
+        <h2 class="h5 mb-2">@L.T("Aucune catégorie pour le moment", "No categories yet")</h2>
+        <p class="text-muted mb-3">@L.T("Créez votre première catégorie (Citadine, Berline, SUV...).", "Create your first category (City, Sedan, SUV...).")</p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> @L.T("Ajouter une catégorie", "Add a category")
+        </a>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Nom</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var c in Model)
-                {
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
                     <tr>
-                        <td>@c.Name</td>
-                        <td class="text-end">
-                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
-                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
-                                  data-confirm="Supprimer la catégorie @c.Name ?">
-                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-                            </form>
-                        </td>
+                        <th>@L.T("Nom", "Name")</th>
+                        <th class="text-end">@L.T("Actions", "Actions")</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-navy">
+                                <i class="bi bi-tag text-primary me-2" aria-hidden="true"></i>@c.Name
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> @L.T("Modifier", "Edit")
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                          data-confirm="@L.T($"Supprimer la catégorie {c.Name} ?", $"Delete category {c.Name}?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> @L.T("Supprimer", "Delete")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 }

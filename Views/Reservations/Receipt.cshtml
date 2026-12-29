@@ -1,0 +1,148 @@
+@model Reservation
+@{
+    ViewData["Title"] = L.T($"Reçu #{Model.Id}", $"Receipt #{Model.Id}");
+    var days = Math.Max(1, (Model.EndDate.Date - Model.StartDate.Date).Days);
+    var dailyRate = days > 0 ? Model.TotalPrice / days : (Model.Car?.PricePerDay ?? 0);
+    var statusClass = Model.Status switch
+    {
+        ReservationStatus.Pending => "badge-soft-warning",
+        ReservationStatus.Confirmed => "badge-soft-primary",
+        ReservationStatus.Completed => "badge-soft-success",
+        _ => "badge-soft-muted"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="AdminReservations" asp-action="Index" class="back-link mb-0">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> @L.T("Retour aux réservations", "Back to reservations")
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Reservations" asp-action="Index" class="back-link mb-0">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> @L.T("Retour à mes réservations", "Back to my bookings")
+        </a>
+    }
+    <button type="button" class="btn btn-primary" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i> @L.T("Imprimer / Enregistrer en PDF", "Print / Save as PDF")
+    </button>
+</div>
+
+<article class="card receipt-sheet p-4 p-md-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-4 border-bottom">
+        <div>
+            <div class="d-inline-flex align-items-center gap-2 mb-2">
+                <span class="brand-mark" aria-hidden="true"><i class="bi bi-car-front-fill"></i></span>
+                <span class="font-heading fw-bold fs-4 text-navy">@L.T("Location de voitures", "Car Rental")</span>
+            </div>
+            <p class="small text-muted mb-0">
+                @L.T("Contrat & Reçu de réservation", "Rental Agreement & Booking Receipt")
+            </p>
+        </div>
+        <div class="text-sm-end">
+            <div class="text-muted small text-uppercase fw-semibold">@L.T("Référence", "Reference")</div>
+            <div class="font-heading fw-bold fs-4 text-navy tabular-nums">#@Model.Id.ToString("D5")</div>
+            <span class="badge-pill @statusClass mt-1">@L.EnumText(Model.Status)</span>
+        </div>
+    </div>
+
+    <div class="row g-4 py-4 border-bottom">
+        <div class="col-md-6">
+            <div class="small text-muted text-uppercase fw-semibold mb-2">
+                <i class="bi bi-person me-1 text-primary" aria-hidden="true"></i>@L.T("Client", "Client")
+            </div>
+            <div class="fw-semibold text-navy fs-5">@Model.User?.FullName</div>
+            <div class="small text-muted">@Model.User?.Email</div>
+            @if (!string.IsNullOrWhiteSpace(Model.User?.PhoneNumber))
+            {
+                <div class="small text-muted">@L.T("Tél :", "Phone:") @Model.User.PhoneNumber</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.User?.DriverLicenseNumber))
+            {
+                <div class="small text-muted">@L.T("Permis de conduire :", "Driver's license:") <strong class="text-navy">@Model.User.DriverLicenseNumber</strong></div>
+            }
+        </div>
+        <div class="col-md-6">
+            <div class="small text-muted text-uppercase fw-semibold mb-2">
+                <i class="bi bi-calendar-range me-1 text-primary" aria-hidden="true"></i>@L.T("Détails de location", "Rental period")
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">@L.T("Date de départ :", "Pick-up date:")</span>
+                <strong class="text-navy tabular-nums">@Model.StartDate.ToString("dd/MM/yyyy")</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">@L.T("Date de retour :", "Return date:")</span>
+                <strong class="text-navy tabular-nums">@Model.EndDate.ToString("dd/MM/yyyy")</strong>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">@L.T("Durée :", "Duration:")</span>
+                <strong class="text-navy tabular-nums">@days @L.T("jour(s)", "day(s)")</strong>
+            </div>
+            <div class="d-flex justify-content-between small">
+                <span class="text-muted">@L.T("Créée le :", "Booked on:")</span>
+                <span class="tabular-nums">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-center py-4 border-bottom">
+        <div class="col-sm-4">
+            @if (Model.Car?.ImagePath is not null)
+            {
+                <img src="@Model.Car.ImagePath" alt="@Model.Car.Brand @Model.Car.Model" class="receipt-car-img" />
+            }
+        </div>
+        <div class="col-sm-8">
+            <div class="small text-muted text-uppercase fw-semibold mb-1">@Model.Car?.Category?.Name · @Model.Car?.Year</div>
+            <h2 class="h4 mb-2">@Model.Car?.Brand @Model.Car?.Model</h2>
+            @if (Model.Car is not null)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="spec-chip"><i class="bi bi-gear" aria-hidden="true"></i> @L.EnumText(Model.Car.Transmission)</span>
+                    <span class="spec-chip"><i class="bi bi-fuel-pump" aria-hidden="true"></i> @L.EnumText(Model.Car.Fuel)</span>
+                    <span class="spec-chip"><i class="bi bi-people" aria-hidden="true"></i> @Model.Car.Seats @L.T("places", "seats")</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="py-4 border-bottom">
+        <table class="table table-modern mb-0">
+            <thead>
+                <tr>
+                    <th>@L.T("Description", "Description")</th>
+                    <th class="text-end">@L.T("Prix / jour", "Rate / day")</th>
+                    <th class="text-end">@L.T("Jours", "Days")</th>
+                    <th class="text-end">@L.T("Montant", "Amount")</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@L.T("Location", "Rental") — @Model.Car?.Brand @Model.Car?.Model</td>
+                    <td class="text-end tabular-nums">@dailyRate.ToString("0.00") DH</td>
+                    <td class="text-end tabular-nums">@days</td>
+                    <td class="text-end fw-semibold tabular-nums">@Model.TotalPrice.ToString("0.00") DH</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="d-flex justify-content-end mt-3">
+            <div class="receipt-total-box">
+                <span class="text-muted fw-medium">@L.T("Total à payer", "Total amount")</span>
+                <span class="font-heading fw-bold fs-3 text-navy tabular-nums">@Model.TotalPrice.ToString("0.00") DH</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 pt-4">
+        <div class="col-6">
+            <div class="small text-muted mb-5">@L.T("Signature de l'agence", "Agency signature")</div>
+            <div class="border-top pt-1 small text-muted">@L.T("Location de voitures", "Car Rental")</div>
+        </div>
+        <div class="col-6">
+            <div class="small text-muted mb-5">@L.T("Signature du client", "Client signature")</div>
+            <div class="border-top pt-1 small text-muted">@Model.User?.FullName</div>
+        </div>
+    </div>
+</article>

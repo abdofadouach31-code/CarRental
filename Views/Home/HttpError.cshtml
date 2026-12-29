@@ -1,4 +1,4 @@
-﻿@model int
+@model int
 @{
     ViewData["Title"] = "Erreur " + Model;
     var message = Model switch
@@ -10,8 +10,19 @@
     };
 }
 
-<div class="text-center py-5">
-    <h1 class="display-1 text-muted">@Model</h1>
-    <p class="lead">@message</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l'accueil</a>
+<div class="card error-state">
+    <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto" aria-hidden="true">
+        <circle cx="110" cy="70" r="56" fill="#EFF6FF" />
+        <path d="M52 88L68 62C72 56 78 52 86 52H134C142 52 148 56 152 62L168 88V100H52V88Z" fill="#2563EB" fill-opacity="0.2" />
+        <circle cx="110" cy="72" r="24" fill="#FFFFFF" stroke="#2563EB" stroke-width="4" />
+        <path d="M110 60V74" stroke="#0B1F3A" stroke-width="4" stroke-linecap="round" />
+        <circle cx="110" cy="84" r="3" fill="#F59E0B" />
+    </svg>
+    <div class="error-code mb-2">@Model</div>
+    <p class="lead text-muted mb-4">@message</p>
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+            <i class="bi bi-house-door" aria-hidden="true"></i> Retour à l'accueil
+        </a>
+    </div>
 </div>

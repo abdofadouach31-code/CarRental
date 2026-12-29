@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Car> Cars => Set<Car>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<CarReview> CarReviews => Set<CarReview>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -26,6 +27,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             .WithMany(c => c.Reservations)
             .HasForeignKey(r => r.CarId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<CarReview>()
+            .HasOne(r => r.Car)
+            .WithMany(c => c.Reviews)
+            .HasForeignKey(r => r.CarId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<CarReview>()
+            .HasOne(r => r.User)
+            .WithMany()
+            .HasForeignKey(r => r.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<CarReview>()
+            .HasIndex(r => new { r.CarId, r.UserId })
+            .IsUnique();
 
         builder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Citadine" },

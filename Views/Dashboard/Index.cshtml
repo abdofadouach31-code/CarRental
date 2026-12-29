@@ -1,32 +1,73 @@
-﻿@model DashboardViewModel
+@model DashboardViewModel
 @{
-    ViewData["Title"] = "Tableau de bord";
+    ViewData["Title"] = L.T("Tableau de bord", "Dashboard");
 }
 
-<h1 class="mb-4">Tableau de bord</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Tableau de bord", "Dashboard")</h1>
+        <p class="page-header-subtitle">@L.T("Vue d'ensemble de l'activité et des performances du mois.", "Overview of monthly activity and revenue performance.")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="AdminReservations" asp-action="ExportCsv" class="btn btn-outline-secondary">
+            <i class="bi bi-download" aria-hidden="true"></i> @L.T("Exporter CSV", "Export CSV")
+        </a>
+        <a asp-controller="AdminReservations" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-calendar2-week" aria-hidden="true"></i> @L.T("Voir les réservations", "View reservations")
+        </a>
+    </div>
+</div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Voitures</div>
-                <div class="display-6">@Model.TotalCars</div>
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card card-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label mb-2">@L.T("Voitures", "Cars")</div>
+                    <div class="kpi-value">@Model.TotalCars</div>
+                </div>
+                <span class="icon-box icon-box-primary" aria-hidden="true">
+                    <i class="bi bi-car-front-fill"></i>
+                </span>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Réservations actives</div>
-                <div class="display-6">@Model.ActiveReservations</div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label mb-2">@L.T("En attente", "Pending")</div>
+                    <div class="kpi-value">@Model.PendingReservations</div>
+                </div>
+                <a asp-controller="AdminReservations" asp-action="Index" asp-route-status="0" class="icon-box icon-box-accent text-decoration-none" title="@L.T("Traiter", "Review")">
+                    <i class="bi bi-hourglass-split"></i>
+                </a>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card text-center shadow-sm">
-            <div class="card-body">
-                <div class="text-muted">Revenu du mois</div>
-                <div class="display-6">@Model.MonthlyRevenue.ToString("0.##") DH</div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label mb-2">@L.T("Actives", "Active")</div>
+                    <div class="kpi-value">@Model.ActiveReservations</div>
+                </div>
+                <span class="icon-box icon-box-navy" aria-hidden="true">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label mb-2">@L.T("Revenu du mois", "Monthly revenue")</div>
+                    <div class="kpi-value">@Model.MonthlyRevenue.ToString("0.##") <span class="fs-6 text-muted fw-semibold">DH</span></div>
+                </div>
+                <span class="icon-box icon-box-success" aria-hidden="true">
+                    <i class="bi bi-cash-stack"></i>
+                </span>
             </div>
         </div>
     </div>
@@ -34,56 +75,136 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">Réservations par mois</h2>
-                <canvas id="monthlyChart" height="120"></canvas>
+        <div class="card p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">
+                    <i class="bi bi-bar-chart-fill text-primary me-2" aria-hidden="true"></i>
+                    <span id="chartHeading">@L.T("Réservations par mois", "Bookings per month")</span>
+                </h2>
+                <div class="btn-group btn-group-sm" role="group" aria-label="@L.T("Indicateur du graphique", "Chart metric")">
+                    <button type="button" class="btn btn-primary" id="btnShowCounts">@L.T("Réservations", "Bookings")</button>
+                    <button type="button" class="btn btn-outline-primary" id="btnShowRevenue">@L.T("Revenu (DH)", "Revenue (DH)")</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
             </div>
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">Voitures les plus louées</h2>
-                @if (Model.TopCars.Count == 0)
-                {
-                    <p class="text-muted mb-0">Aucune réservation confirmée pour le moment.</p>
-                }
-                else
-                {
-                    <ol class="mb-0">
-                        @foreach (var c in Model.TopCars)
-                        {
-                            <li>@c.Name <span class="badge text-bg-secondary">@c.Count</span></li>
-                        }
-                    </ol>
-                }
-            </div>
+        <div class="card p-4 h-100">
+            <h2 class="h5 mb-3">
+                <i class="bi bi-trophy-fill text-warning me-2" aria-hidden="true"></i>@L.T("Voitures les plus louées", "Most rented cars")
+            </h2>
+            @if (Model.TopCars.Count == 0)
+            {
+                <p class="text-muted mb-0">@L.T("Aucune réservation confirmée pour le moment.", "No confirmed bookings yet.")</p>
+            }
+            else
+            {
+                <ol class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    @{
+                        var rank = 0;
+                    }
+                    @foreach (var c in Model.TopCars)
+                    {
+                        rank++;
+                        <li class="d-flex align-items-center justify-content-between gap-2 p-2 px-3 rounded-3 bg-light border">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="rank-badge @(rank == 1 ? "rank-badge-1" : "") tabular-nums">@rank</span>
+                                <span class="fw-medium text-navy text-truncate">@c.Name</span>
+                            </div>
+                            <span class="badge-pill badge-soft-primary tabular-nums flex-shrink-0">@c.Count</span>
+                        </li>
+                    }
+                </ol>
+            }
         </div>
     </div>
 </div>
 
-<p class="text-muted small mt-3">
-    Revenu, classement et graphique : réservations confirmées et terminées uniquement.
+<p class="text-muted small mt-3 mb-0">
+    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+    @L.T("Revenu, classement et graphique : réservations confirmées et terminées uniquement.", "Revenue, rankings and chart include confirmed and completed bookings only.")
 </p>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
-        new Chart(document.getElementById("monthlyChart"), {
+        const labels = @Json.Serialize(Model.MonthLabels);
+        const counts = @Json.Serialize(Model.MonthCounts);
+        const revenues = @Json.Serialize(Model.MonthRevenues);
+        const textBookings = @Json.Serialize(L.T("Réservations", "Bookings"));
+        const textRevenue = @Json.Serialize(L.T("Revenu (DH)", "Revenue (DH)"));
+        const headingCounts = @Json.Serialize(L.T("Réservations par mois", "Bookings per month"));
+        const headingRevenue = @Json.Serialize(L.T("Revenu mensuel (DH)", "Monthly revenue (DH)"));
+
+        const chart = new Chart(document.getElementById("monthlyChart"), {
             type: "bar",
             data: {
-                labels: @Json.Serialize(Model.MonthLabels),
+                labels,
                 datasets: [{
-                    label: "Réservations",
-                    data: @Json.Serialize(Model.MonthCounts),
-                    backgroundColor: "#0d6efd"
+                    label: textBookings,
+                    data: counts,
+                    backgroundColor: "#2563EB",
+                    hoverBackgroundColor: "#1D4ED8",
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    maxBarThickness: 44
                 }]
             },
             options: {
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "#0B1F3A",
+                        padding: 10,
+                        cornerRadius: 8,
+                        titleFont: { family: "Poppins, sans-serif", weight: "600" },
+                        bodyFont: { family: "Inter, sans-serif" }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#64748B", font: { family: "Inter, sans-serif", size: 12 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: "#E2E8F0" },
+                        ticks: { precision: 0, color: "#64748B", font: { family: "Inter, sans-serif", size: 12 } }
+                    }
+                }
             }
+        });
+
+        const btnCounts = document.getElementById("btnShowCounts");
+        const btnRevenue = document.getElementById("btnShowRevenue");
+        const heading = document.getElementById("chartHeading");
+
+        btnCounts.addEventListener("click", () => {
+            chart.data.datasets[0].label = textBookings;
+            chart.data.datasets[0].data = counts;
+            chart.data.datasets[0].backgroundColor = "#2563EB";
+            chart.data.datasets[0].hoverBackgroundColor = "#1D4ED8";
+            chart.update();
+            heading.textContent = headingCounts;
+            btnCounts.className = "btn btn-primary";
+            btnRevenue.className = "btn btn-outline-primary";
+        });
+
+        btnRevenue.addEventListener("click", () => {
+            chart.data.datasets[0].label = textRevenue;
+            chart.data.datasets[0].data = revenues;
+            chart.data.datasets[0].backgroundColor = "#16A34A";
+            chart.data.datasets[0].hoverBackgroundColor = "#15803D";
+            chart.update();
+            heading.textContent = headingRevenue;
+            btnRevenue.className = "btn btn-success";
+            btnCounts.className = "btn btn-outline-primary";
         });
     </script>
 }

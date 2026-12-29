@@ -1,94 +1,183 @@
-﻿@model CatalogFilterViewModel
+@model CatalogFilterViewModel
 @{
-    ViewData["Title"] = "Nos voitures";
+    ViewData["Title"] = L.T("Nos voitures", "Our Cars");
+    var sortValue = Model.Sort ?? "price_asc";
 }
 
-<h1 class="mb-4">Nos voitures</h1>
-
-<form method="get" asp-action="Index" class="card card-body mb-4">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="row g-2">
-        <div class="col-md-3">
-            <label asp-for="Brand" class="form-label"></label>
-            <input asp-for="Brand" class="form-control" />
-        </div>
-        <div class="col-md-3">
-            <label asp-for="CategoryId" class="form-label"></label>
-            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
-                <option value="">Toutes</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label asp-for="MinPrice" class="form-label"></label>
-            <input asp-for="MinPrice" type="number" min="0" class="form-control" />
-        </div>
-        <div class="col-md-3">
-            <label asp-for="MaxPrice" class="form-label"></label>
-            <input asp-for="MaxPrice" type="number" min="0" class="form-control" />
-        </div>
-        <div class="col-md-3">
-            <label asp-for="Transmission" class="form-label"></label>
-            <select asp-for="Transmission" asp-items="Html.GetEnumSelectList<Transmission>()" class="form-select">
-                <option value="">Toutes</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label asp-for="Fuel" class="form-label"></label>
-            <select asp-for="Fuel" asp-items="Html.GetEnumSelectList<Fuel>()" class="form-select">
-                <option value="">Tous</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label asp-for="StartDate" class="form-label"></label>
-            <input asp-for="StartDate" class="form-control" />
-        </div>
-        <div class="col-md-3">
-            <label asp-for="EndDate" class="form-label"></label>
-            <input asp-for="EndDate" class="form-control" />
-        </div>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Nos voitures", "Our Cars")</h1>
+        <p class="page-header-subtitle">@L.T("Comparez les modèles et filtrez selon vos dates et votre budget.", "Compare models and filter by your dates and budget.")</p>
     </div>
-    <div class="mt-3">
-        <button class="btn btn-primary">Rechercher</button>
-        <a asp-action="Index" class="btn btn-link">Réinitialiser</a>
-    </div>
-</form>
+    <button class="btn btn-outline-secondary d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#catalogFilters"
+            aria-expanded="false" aria-controls="catalogFilters">
+        <i class="bi bi-funnel" aria-hidden="true"></i> @L.T("Filtres", "Filters")
+    </button>
+</div>
 
-<p class="text-muted">@Model.Cars.TotalCount voiture(s) trouvée(s)</p>
+<div class="collapse d-md-block mb-4" id="catalogFilters">
+    <form method="get" asp-action="Index" class="card p-3 p-md-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label asp-for="Brand" class="form-label">@L.T("Marque", "Brand")</label>
+                <input asp-for="Brand" class="form-control" placeholder="@L.T("Ex : Dacia, Renault...", "e.g. Dacia, Renault...")" />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label asp-for="CategoryId" class="form-label">@L.T("Catégorie", "Category")</label>
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                    <option value="">@L.T("Toutes", "All")</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="MinPrice" class="form-label">@L.T("Prix min (DH)", "Min price (DH)")</label>
+                <input asp-for="MinPrice" type="number" min="0" class="form-control" placeholder="0 DH" />
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="MaxPrice" class="form-label">@L.T("Prix max (DH)", "Max price (DH)")</label>
+                <input asp-for="MaxPrice" type="number" min="0" class="form-control" placeholder="Max DH" />
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="Transmission" class="form-label">@L.T("Boîte", "Transmission")</label>
+                <select asp-for="Transmission" class="form-select">
+                    <option value="">@L.T("Toutes", "All")</option>
+                    <option value="0" selected="@(Model.Transmission == Transmission.Manual)">@L.EnumText(Transmission.Manual)</option>
+                    <option value="1" selected="@(Model.Transmission == Transmission.Automatic)">@L.EnumText(Transmission.Automatic)</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="Fuel" class="form-label">@L.T("Carburant", "Fuel")</label>
+                <select asp-for="Fuel" class="form-select">
+                    <option value="">@L.T("Tous", "All")</option>
+                    <option value="0" selected="@(Model.Fuel == Fuel.Petrol)">@L.EnumText(Fuel.Petrol)</option>
+                    <option value="1" selected="@(Model.Fuel == Fuel.Diesel)">@L.EnumText(Fuel.Diesel)</option>
+                    <option value="2" selected="@(Model.Fuel == Fuel.Hybrid)">@L.EnumText(Fuel.Hybrid)</option>
+                    <option value="3" selected="@(Model.Fuel == Fuel.Electric)">@L.EnumText(Fuel.Electric)</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="StartDate" class="form-label">@L.T("Disponible du", "Available from")</label>
+                <input asp-for="StartDate" class="form-control" />
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="EndDate" class="form-label">@L.T("au", "to")</label>
+                <input asp-for="EndDate" class="form-control" />
+            </div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 pt-3 border-top">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search" aria-hidden="true"></i> @L.T("Rechercher", "Search")
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> @L.T("Réinitialiser", "Reset")
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label for="Sort" class="form-label mb-0 text-nowrap">
+                    <i class="bi bi-arrow-down-up text-primary me-1" aria-hidden="true"></i>@L.T("Trier par", "Sort by")
+                </label>
+                <select id="Sort" name="Sort" class="form-select form-select-sm" style="min-width: 190px;" onchange="this.form.submit()">
+                    <option value="price_asc" selected="@(sortValue == "price_asc")">@L.T("Prix croissant", "Price: low to high")</option>
+                    <option value="price_desc" selected="@(sortValue == "price_desc")">@L.T("Prix décroissant", "Price: high to low")</option>
+                    <option value="year_desc" selected="@(sortValue == "year_desc")">@L.T("Plus récentes", "Newest year")</option>
+                    <option value="name_asc" selected="@(sortValue == "name_asc")">@L.T("Nom (A–Z)", "Name (A–Z)")</option>
+                    <option value="rating_desc" selected="@(sortValue == "rating_desc")">@L.T("Mieux notées", "Highest rated")</option>
+                </select>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0 fw-medium">
+        <span class="badge-pill badge-soft-primary tabular-nums me-1">@Model.Cars.TotalCount</span>
+        @L.T("voiture(s) trouvée(s)", "car(s) found")
+    </p>
+</div>
 
 @if (Model.Cars.TotalCount == 0)
 {
-    <p class="text-muted">Aucune voiture ne correspond à votre recherche.</p>
+    <div class="empty-state mb-4">
+        <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="110" cy="70" r="56" fill="#EFF6FF" />
+            <path d="M52 84L66 60C70 54 76 50 83 50H137C144 50 151 54 154 60L168 84V98H52V84Z" fill="#CBD5E1" />
+            <path d="M74 56H146L156 76H64L74 56Z" fill="#FFFFFF" />
+            <circle cx="78" cy="98" r="14" fill="#0B1F3A" />
+            <circle cx="78" cy="98" r="6" fill="#FFFFFF" />
+            <circle cx="142" cy="98" r="14" fill="#0B1F3A" />
+            <circle cx="142" cy="98" r="6" fill="#FFFFFF" />
+            <circle cx="164" cy="40" r="18" fill="#FFFFFF" stroke="#2563EB" stroke-width="4" />
+            <line x1="176" y1="53" x2="188" y2="65" stroke="#2563EB" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <h2 class="h5 mb-2">@L.T("Aucune voiture ne correspond à votre recherche", "No cars match your search")</h2>
+        <p class="text-muted mb-3">@L.T("Essayez d'élargir vos filtres de prix, de marque ou de dates.", "Try broadening your price, brand or date filters.")</p>
+        <a asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> @L.T("Réinitialiser les filtres", "Reset filters")
+        </a>
+    </div>
 }
-
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
-    @foreach (var c in Model.Cars.Items)
-    {
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                @if (c.ImagePath is not null)
-                {
-                    <img src="@c.ImagePath" alt="@c.Brand @c.Model" class="card-img-top" style="height:180px;object-fit:cover" />
-                }
-                else
-                {
-                    <div class="bg-secondary-subtle d-flex align-items-center justify-content-center text-muted" style="height:180px">Pas d'image</div>
-                }
-                <div class="card-body">
-                    <h2 class="h5 card-title">@c.Brand @c.Model</h2>
-                    <p class="text-muted mb-2">@c.Category?.Name · @c.Year</p>
-                    <p class="mb-0">
-                        <span class="badge text-bg-secondary">@Html.DisplayFor(_ => c.Transmission)</span>
-                        <span class="badge text-bg-secondary">@Html.DisplayFor(_ => c.Fuel)</span>
-                        <span class="badge text-bg-secondary">@c.Seats places</span>
-                    </p>
-                </div>
-                <div class="card-footer d-flex justify-content-between align-items-center bg-white">
-                    <strong>@c.PricePerDay.ToString("0.##") DH / jour</strong>
-                    <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Détails</a>
-                </div>
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+        @{
+            var cardIndex = 0;
+        }
+        @foreach (var c in Model.Cars.Items)
+        {
+            var isAboveFold = cardIndex < 3;
+            cardIndex++;
+            var avg = c.Reviews.Count > 0 ? c.Reviews.Average(r => (double)r.Rating) : 0;
+            <div class="col">
+                <article class="card card-lift car-card">
+                    <div class="car-card-media">
+                        @if (c.ImagePath is not null)
+                        {
+                            <img src="@c.ImagePath" alt="@c.Brand @c.Model" loading="@(isAboveFold ? "eager" : "lazy")" />
+                        }
+                        else
+                        {
+                            <div class="car-card-placeholder">
+                                <i class="bi bi-car-front" aria-hidden="true"></i>
+                                <span>@L.T("Pas d'image", "No photo")</span>
+                            </div>
+                        }
+                        @if (c.Category?.Name is not null)
+                        {
+                            <span class="car-card-category-badge">@c.Category.Name</span>
+                        }
+                        @if (c.Reviews.Count > 0)
+                        {
+                            <span class="car-card-rating-badge tabular-nums">
+                                <i class="bi bi-star-fill text-warning" aria-hidden="true"></i>
+                                @avg.ToString("0.0") <span class="opacity-75">(@c.Reviews.Count)</span>
+                            </span>
+                        }
+                    </div>
+                    <div class="card-body d-flex flex-column p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h2 class="h5 card-title mb-0">@c.Brand @c.Model</h2>
+                            <span class="badge-pill badge-soft-muted tabular-nums">@c.Year</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <span class="spec-chip"><i class="bi bi-gear" aria-hidden="true"></i> @L.EnumText(c.Transmission)</span>
+                            <span class="spec-chip"><i class="bi bi-fuel-pump" aria-hidden="true"></i> @L.EnumText(c.Fuel)</span>
+                            <span class="spec-chip"><i class="bi bi-people" aria-hidden="true"></i> @c.Seats @L.T("places", "seats")</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top d-flex justify-content-between align-items-center px-3 px-md-4 py-3 mt-auto">
+                        <div>
+                            <div class="car-price-value">@c.PricePerDay.ToString("0.##") DH</div>
+                            <div class="car-price-unit">@L.T("par jour", "per day")</div>
+                        </div>
+                        <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-outline-primary">
+                            @L.T("Détails", "Details") <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </article>
             </div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}
 
 <partial name="_Pager" model="Model.Cars" />

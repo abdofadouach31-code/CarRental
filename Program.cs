@@ -1,4 +1,5 @@
 using CarRental.Models;
+using CarRental.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 // checks the anti-forgery token on every POST, so a forgotten attribute can never open a hole
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ILang, LangService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

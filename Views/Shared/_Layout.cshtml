@@ -1,69 +1,124 @@
-﻿<!DOCTYPE html>
-<html lang="fr">
+@inject AppDbContext Db
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isAdminSection = currentController is "Dashboard" or "Categories" or "Cars" or "AdminReservations" or "Clients";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var pendingCount = User.IsInRole("Admin")
+        ? Db.Reservations.Count(r => r.Status == ReservationStatus.Pending)
+        : 0;
+}
+<!DOCTYPE html>
+<html lang="@L.Current">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Location de voitures</title>
+    <title>@ViewData["Title"] - @L.T("Location de voitures", "Car Rental")</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-md navbar-dark bg-dark">
+    <a class="skip-link" href="#main-content">@L.T("Aller au contenu principal", "Skip to main content")</a>
+
+    <header class="sticky-top no-print">
+        <nav class="navbar navbar-expand-lg navbar-dark site-navbar" aria-label="@L.T("Navigation principale", "Main navigation")">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Location de voitures</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"><i class="bi bi-car-front-fill"></i></span>
+                    <span>@L.T("Location de voitures", "Car Rental")</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="@L.T("Ouvrir le menu", "Toggle navigation")">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1 my-2 my-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a>
+                            <a class="nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door" aria-hidden="true"></i> @L.T("Accueil", "Home")
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Catalog" asp-action="Index">Nos voitures</a>
+                            <a class="nav-link @(currentController == "Catalog" ? "active" : "")" asp-controller="Catalog" asp-action="Index">
+                                <i class="bi bi-grid" aria-hidden="true"></i> @L.T("Nos voitures", "Our Cars")
+                            </a>
                         </li>
                         @if (User.IsInRole("Client"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
+                                <a class="nav-link @(currentController == "Reservations" ? "active" : "")" asp-controller="Reservations" asp-action="Index">
+                                    <i class="bi bi-calendar-check" aria-hidden="true"></i> @L.T("Mes réservations", "My Bookings")
+                                </a>
                             </li>
                         }
                     </ul>
-                    <ul class="navbar-nav align-items-md-center">
+                    <ul class="navbar-nav align-items-lg-center gap-2">
+                        <li class="nav-item">
+                            <form asp-controller="Language" asp-action="Set" method="post" class="lang-switch" aria-label="@L.T("Langue", "Language")">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" name="lang" value="fr" class="lang-btn @(!L.IsEn ? "active" : "")" title="Français">FR</button>
+                                <button type="submit" name="lang" value="en" class="lang-btn @(L.IsEn ? "active" : "")" title="English">EN</button>
+                            </form>
+                        </li>
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administration</a>
+                                <a class="nav-link dropdown-toggle @(isAdminSection ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-shield-lock" aria-hidden="true"></i> @L.T("Administration", "Admin")
+                                    @if (pendingCount > 0)
+                                    {
+                                        <span class="nav-pending-badge tabular-nums" title="@L.T("Réservations en attente", "Pending reservations")">@pendingCount</span>
+                                    }
+                                </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i> @L.T("Tableau de bord", "Dashboard")</a></li>
                                     <li><hr class="dropdown-divider" /></li>
-                                    <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Catégories</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Cars" asp-action="Index">Voitures</a></li>
-                                    <li><a class="dropdown-item" asp-controller="AdminReservations" asp-action="Index">Réservations</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Clients" asp-action="Index">Clients</a></li>
-
+                                    <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags" aria-hidden="true"></i> @L.T("Catégories", "Categories")</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Cars" asp-action="Index"><i class="bi bi-car-front" aria-hidden="true"></i> @L.T("Voitures", "Cars")</a></li>
+                                    <li>
+                                        <a class="dropdown-item justify-content-between" asp-controller="AdminReservations" asp-action="Index">
+                                            <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-calendar2-week" aria-hidden="true"></i> @L.T("Réservations", "Reservations")</span>
+                                            @if (pendingCount > 0)
+                                            {
+                                                <span class="badge-pill badge-soft-warning tabular-nums">@pendingCount</span>
+                                            }
+                                        </a>
+                                    </li>
+                                    <li><a class="dropdown-item" asp-controller="Clients" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i> @L.T("Clients", "Clients")</a></li>
                                 </ul>
                             </li>
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-2">@User.Identity?.Name</span>
+                                <a class="nav-user-pill text-decoration-none @(currentController == "Profile" ? "active" : "")"
+                                   asp-controller="Profile" asp-action="Index" title="@L.T("Mon profil", "My profile")">
+                                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                    <span>@User.Identity?.Name</span>
+                                </a>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button class="btn btn-link nav-link">Déconnexion</button>
+                                    <button type="submit" class="btn btn-link nav-link nav-logout-btn">
+                                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> @L.T("Déconnexion", "Log out")
+                                    </button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a>
+                                <a class="nav-link @(currentController == "Account" ? "active" : "")" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> @L.T("Connexion", "Log in")
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Account" asp-action="Register">Inscription</a>
+                                <a class="btn nav-cta-btn" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus" aria-hidden="true"></i> @L.T("Inscription", "Sign up")
+                                </a>
                             </li>
                         }
                     </ul>
@@ -72,28 +127,83 @@
         </nav>
     </header>
 
-    <main class="container py-4">
+    <main id="main-content" class="container site-main flex-grow-1">
         @RenderBody()
     </main>
 
-    <footer class="border-top py-3 mt-auto text-muted">
-        <div class="container">&copy; @DateTime.Now.Year - Location de voitures</div>
+    <footer class="site-footer no-print">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <a class="site-footer-brand mb-2" asp-controller="Home" asp-action="Index">
+                        <span class="brand-mark" aria-hidden="true"><i class="bi bi-car-front-fill"></i></span>
+                        <span>@L.T("Location de voitures", "Car Rental")</span>
+                    </a>
+                    <p class="small mb-0 mt-2">
+                        @L.T(
+                            "Louez simplement une citadine, une berline ou un SUV à tarif clair, sans frais cachés et avec réservation instantanée en ligne.",
+                            "Easily rent a compact car, sedan or SUV with clear daily pricing, no hidden fees, and instant online booking.")
+                    </p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6>@L.T("Navigation", "Navigation")</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a asp-controller="Home" asp-action="Index">@L.T("Accueil", "Home")</a></li>
+                        <li><a asp-controller="Catalog" asp-action="Index">@L.T("Nos voitures", "Our Cars")</a></li>
+                        @if (User.IsInRole("Client"))
+                        {
+                            <li><a asp-controller="Reservations" asp-action="Index">@L.T("Mes réservations", "My Bookings")</a></li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li><a asp-controller="Profile" asp-action="Index">@L.T("Mon profil", "My Profile")</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4">
+                    <h6>@L.T("Compte & Contact", "Account & Contact")</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="text-white-50"><i class="bi bi-person-check me-1" aria-hidden="true"></i> @L.T("Connecté en tant que", "Signed in as") @User.Identity?.Name</li>
+                        }
+                        else
+                        {
+                            <li><a asp-controller="Account" asp-action="Login">@L.T("Connexion", "Log in")</a></li>
+                            <li><a asp-controller="Account" asp-action="Register">@L.T("Créer un compte", "Create an account")</a></li>
+                        }
+                        <li class="text-white-50"><i class="bi bi-telephone me-1" aria-hidden="true"></i> @L.T("Service client 7j/7", "7-day customer support")</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="site-footer-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                <span>&copy; @DateTime.Now.Year - @L.T("Location de voitures. Tous droits réservés.", "Car Rental. All rights reserved.")</span>
+                <span>@L.T("Tarifs transparents · Réservation sécurisée", "Transparent pricing · Secure booking")</span>
+            </div>
+        </div>
     </footer>
-    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal fade confirm-modal no-print" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Confirmation</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="confirm-modal-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                        <h5 class="modal-title mb-0" id="confirmModalLabel">@L.T("Confirmation", "Confirmation")</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L.T("Fermer", "Close")"></button>
                 </div>
                 <div class="modal-body" id="confirmMessage"></div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Non</button>
-                    <button type="button" class="btn btn-danger" id="confirmOk">Oui, continuer</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L.T("Non", "No")</button>
+                    <button type="button" class="btn btn-danger" id="confirmOk">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> @L.T("Oui, continuer", "Yes, continue")
+                    </button>
                 </div>
             </div>
         </div>
     </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

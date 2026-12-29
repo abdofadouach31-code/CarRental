@@ -1,32 +1,91 @@
-﻿@model ReservationCreateViewModel
+@model ReservationCreateViewModel
 @{
-    ViewData["Title"] = "Réserver";
+    ViewData["Title"] = L.T("Réserver", "Book");
     var car = Model.Car!;
 }
 
-<h1>Réserver @car.Brand @car.Model</h1>
-<p class="text-muted">@car.PricePerDay.ToString("0.##") DH / jour</p>
+<a asp-controller="Catalog" asp-action="Details" asp-route-id="@car.Id" class="back-link">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> @L.T("Retour à la fiche véhicule", "Back to vehicle details")
+</a>
 
-<form id="booking" asp-action="Create" method="post" class="col-md-5" data-price="@car.PricePerDay.ToString("0.##")">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <input type="hidden" asp-for="CarId" />
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="card p-4 p-md-5">
+            <div class="mb-4">
+                <span class="badge-pill badge-soft-primary mb-2">
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i> @L.T("Nouvelle réservation", "New booking")
+                </span>
+                <h1 class="h2 mb-1">@L.T("Réserver", "Book") @car.Brand @car.Model</h1>
+                <p class="text-muted mb-0 tabular-nums">@L.T("Tarif journalier :", "Daily rate:") <strong>@car.PricePerDay.ToString("0.##") DH / @L.T("jour", "day")</strong></p>
+            </div>
 
-    <div class="mb-3">
-        <label asp-for="StartDate" class="form-label"></label>
-        <input asp-for="StartDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
-        <span asp-validation-for="StartDate" class="text-danger"></span>
+            <form id="booking" asp-action="Create" method="post" data-price="@car.PricePerDay.ToString("0.##")" data-days-label="@L.T("jour(s)", "day(s)")">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="CarId" />
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label asp-for="StartDate" class="form-label">@L.T("Date de début", "Pick-up date")</label>
+                        <input asp-for="StartDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="StartDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="EndDate" class="form-label">@L.T("Date de fin", "Return date")</label>
+                        <input asp-for="EndDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="EndDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="estimate-card mb-4">
+                    <div class="small text-muted fw-semibold text-uppercase mb-1">
+                        <i class="bi bi-calculator me-1 text-primary" aria-hidden="true"></i> @L.T("Estimation du séjour", "Estimated total")
+                    </div>
+                    <p id="estimate" class="estimate-output"></p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i> @L.T("Réserver", "Confirm booking")
+                    </button>
+                    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@car.Id" class="btn btn-outline-secondary btn-lg">
+                        @L.T("Annuler", "Cancel")
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="EndDate" class="form-label"></label>
-        <input asp-for="EndDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
-        <span asp-validation-for="EndDate" class="text-danger"></span>
+
+    <div class="col-lg-5">
+        <div class="card overflow-hidden">
+            <div class="car-card-media">
+                @if (car.ImagePath is not null)
+                {
+                    <img src="@car.ImagePath" alt="@car.Brand @car.Model" />
+                }
+                else
+                {
+                    <div class="car-card-placeholder">
+                        <i class="bi bi-car-front" aria-hidden="true"></i>
+                        <span>@L.T("Pas d'image", "No photo")</span>
+                    </div>
+                }
+            </div>
+            <div class="p-4">
+                <h2 class="h5 mb-1">@car.Brand @car.Model</h2>
+                <p class="text-muted small mb-3">@car.Category?.Name · @car.Year</p>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="spec-chip"><i class="bi bi-gear" aria-hidden="true"></i> @L.EnumText(car.Transmission)</span>
+                    <span class="spec-chip"><i class="bi bi-fuel-pump" aria-hidden="true"></i> @L.EnumText(car.Fuel)</span>
+                    <span class="spec-chip"><i class="bi bi-people" aria-hidden="true"></i> @car.Seats @L.T("places", "seats")</span>
+                </div>
+                <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">@L.T("Prix par jour", "Price per day")</span>
+                    <span class="car-price-value">@car.PricePerDay.ToString("0.##") DH</span>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <p id="estimate" class="fs-5 fw-bold text-primary"></p>
-
-    <button class="btn btn-primary">Réserver</button>
-    <a asp-controller="Catalog" asp-action="Details" asp-route-id="@car.Id" class="btn btn-link">Annuler</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
@@ -36,11 +95,11 @@
         const end = document.getElementById("EndDate");
         const estimate = document.getElementById("estimate");
         const price = Number(form.dataset.price);
+        const daysLabel = form.dataset.daysLabel;
 
         function updateEstimate() {
-            // the server uses the same rule: days = end date minus start date
             const days = Math.round((new Date(end.value) - new Date(start.value)) / 86400000);
-            estimate.textContent = days > 0 ? `${days} jour(s) × ${price} DH = ${days * price} DH` : "";
+            estimate.textContent = days > 0 ? `${days} ${daysLabel} × ${price} DH = ${days * price} DH` : "";
         }
 
         start.addEventListener("change", updateEstimate);

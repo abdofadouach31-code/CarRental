@@ -1,6 +1,20 @@
-﻿
-@{ ViewData["Title"] = "Accès refusé"; }
+@{
+    ViewData["Title"] = L.T("Accès refusé", "Access denied");
+}
 
-<h1>Accès refusé</h1>
-<p>Vous n'avez pas les droits nécessaires pour ouvrir cette page.</p>
-<a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l'accueil</a>
+<div class="card error-state">
+    <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto" aria-hidden="true">
+        <circle cx="110" cy="70" r="56" fill="#FFFBEB" />
+        <rect x="76" y="62" width="68" height="48" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="4" />
+        <path d="M90 62V48C90 36.9543 98.9543 28 110 28C121.046 28 130 36.9543 130 48V62" stroke="#0B1F3A" stroke-width="4" stroke-linecap="round" />
+        <circle cx="110" cy="84" r="6" fill="#D97706" />
+        <rect x="107.5" y="88" width="5" height="10" rx="2.5" fill="#D97706" />
+    </svg>
+    <h1 class="h2 mb-2">@L.T("Accès refusé", "Access denied")</h1>
+    <p class="lead text-muted mb-4">@L.T("Vous n'avez pas les droits nécessaires pour ouvrir cette page.", "You don't have permission to access this page.")</p>
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+            <i class="bi bi-house-door" aria-hidden="true"></i> @L.T("Retour à l'accueil", "Back to home")
+        </a>
+    </div>
+</div>

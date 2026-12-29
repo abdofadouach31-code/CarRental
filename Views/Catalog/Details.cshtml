@@ -1,65 +1,386 @@
-﻿@model Car
+@model Car
 @{
     ViewData["Title"] = Model.Brand + " " + Model.Model;
+    var bookings = (List<Reservation>)ViewBag.Bookings;
+    var busyNow = bookings.Any(b => b.StartDate <= DateTime.Today && b.EndDate > DateTime.Today);
+    var canReview = (bool)(ViewBag.CanReview ?? false);
+    var myReview = (CarReview?)ViewBag.MyReview;
+    var avgRating = Model.Reviews.Count > 0 ? Model.Reviews.Average(r => (double)r.Rating) : 0;
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var bookedRangesJson = System.Text.Json.JsonSerializer.Serialize(
+        bookings.Select(b => new { start = b.StartDate.ToString("yyyy-MM-dd"), end = b.EndDate.ToString("yyyy-MM-dd") }));
+    var bookUrlBase = Url.Action("Create", "Reservations", new { carId = Model.Id });
 }
 
-<a asp-action="Index" class="btn btn-link ps-0 mb-3">&larr; Retour au catalogue</a>
+<a asp-action="Index" class="back-link">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> @L.T("Retour au catalogue", "Back to catalog")
+</a>
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        @if (Model.ImagePath is not null)
-        {
-            <img src="@Model.ImagePath" alt="@Model.Brand @Model.Model" class="img-fluid rounded" />
-        }
-        else
-        {
-            <div class="bg-secondary-subtle d-flex align-items-center justify-content-center text-muted rounded" style="height:300px">Pas d'image</div>
-        }
-    </div>
-    <div class="col-md-6">
-        <h1>@Model.Brand @Model.Model</h1>
-        <p class="fs-4 text-primary">@Model.PricePerDay.ToString("0.##") DH / jour</p>
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="details-media mb-4">
+            @if (Model.ImagePath is not null)
+            {
+                <img src="@Model.ImagePath" alt="@Model.Brand @Model.Model" />
+            }
+            else
+            {
+                <div class="car-card-placeholder">
+                    <i class="bi bi-car-front" aria-hidden="true"></i>
+                    <span>@L.T("Pas d'image disponible", "No photo available")</span>
+                </div>
+            }
+        </div>
 
-        <dl class="row">
-            <dt class="col-5">@Html.DisplayNameFor(m => m.Category)</dt>
-            <dd class="col-7">@Model.Category?.Name</dd>
-            <dt class="col-5">@Html.DisplayNameFor(m => m.Year)</dt>
-            <dd class="col-7">@Model.Year</dd>
-            <dt class="col-5">@Html.DisplayNameFor(m => m.Transmission)</dt>
-            <dd class="col-7">@Html.DisplayFor(m => m.Transmission)</dd>
-            <dt class="col-5">@Html.DisplayNameFor(m => m.Fuel)</dt>
-            <dd class="col-7">@Html.DisplayFor(m => m.Fuel)</dd>
-            <dt class="col-5">@Html.DisplayNameFor(m => m.Seats)</dt>
-            <dd class="col-7">@Model.Seats</dd>
-        </dl>
-        @{
-            var bookings = (List<Reservation>)ViewBag.Bookings;
-            var busyNow = bookings.Any(b => b.StartDate <= DateTime.Today && b.EndDate > DateTime.Today);
-        }
+        <div class="card p-3 p-md-4 mb-4">
+            <h2 class="h5 mb-3">@L.T("Caractéristiques techniques", "Technical specifications")</h2>
+            <div class="row g-3">
+                <div class="col-6 col-sm-4">
+                    <div class="spec-grid-card h-100">
+                        <span class="icon-box icon-box-primary" aria-hidden="true"><i class="bi bi-tag"></i></span>
+                        <div>
+                            <div class="spec-grid-label">@L.T("Catégorie", "Category")</div>
+                            <div class="spec-grid-value">@Model.Category?.Name</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                    <div class="spec-grid-card h-100">
+                        <span class="icon-box icon-box-navy" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
+                        <div>
+                            <div class="spec-grid-label">@L.T("Année", "Year")</div>
+                            <div class="spec-grid-value tabular-nums">@Model.Year</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                    <div class="spec-grid-card h-100">
+                        <span class="icon-box icon-box-primary" aria-hidden="true"><i class="bi bi-gear"></i></span>
+                        <div>
+                            <div class="spec-grid-label">@L.T("Boîte", "Transmission")</div>
+                            <div class="spec-grid-value">@L.EnumText(Model.Transmission)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                    <div class="spec-grid-card h-100">
+                        <span class="icon-box icon-box-accent" aria-hidden="true"><i class="bi bi-fuel-pump"></i></span>
+                        <div>
+                            <div class="spec-grid-label">@L.T("Carburant", "Fuel")</div>
+                            <div class="spec-grid-value">@L.EnumText(Model.Fuel)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                    <div class="spec-grid-card h-100">
+                        <span class="icon-box icon-box-success" aria-hidden="true"><i class="bi bi-people"></i></span>
+                        <div>
+                            <div class="spec-grid-label">@L.T("Places", "Seats")</div>
+                            <div class="spec-grid-value tabular-nums">@Model.Seats @L.T("places", "seats")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-        @if (busyNow)
-        {
-            <p><span class="badge text-bg-danger">Louée actuellement</span></p>
-        }
-        else
-        {
-            <p><span class="badge text-bg-success">Disponible aujourd'hui</span></p>
-        }
+        <div class="card p-3 p-md-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">
+                    <i class="bi bi-calendar3 text-primary me-2" aria-hidden="true"></i>
+                    @L.T("Calendrier de disponibilité", "Availability calendar")
+                </h2>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="calPrev" aria-label="@L.T("Mois précédent", "Previous month")">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <span class="fw-semibold text-navy small text-capitalize" id="calTitle" style="min-width: 120px; text-align:center;"></span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="calNext" aria-label="@L.T("Mois suivant", "Next month")">
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="availabilityCalendar" class="avail-calendar"></div>
+            <div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top small text-muted">
+                <span class="d-inline-flex align-items-center gap-1"><span class="avail-dot avail-dot-free"></span> @L.T("Disponible (cliquer pour réserver)", "Available (click to book)")</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="avail-dot avail-dot-busy"></span> @L.T("Déjà réservée", "Booked")</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="avail-dot avail-dot-past"></span> @L.T("Passé", "Past")</span>
+            </div>
+        </div>
 
         @if (bookings.Count > 0)
         {
-            <p class="mb-1 fw-bold">Périodes déjà réservées :</p>
-            <ul>
-                @foreach (var b in bookings)
-                {
-                    <li>du @b.StartDate.ToString("dd/MM/yyyy") au @b.EndDate.ToString("dd/MM/yyyy")</li>
-                }
-            </ul>
+            <div class="card p-3 p-md-4 mb-4">
+                <h2 class="h5 mb-3">
+                    <i class="bi bi-calendar-x text-muted me-1" aria-hidden="true"></i>
+                    @L.T("Périodes déjà réservées", "Already booked periods")
+                </h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                    @foreach (var b in bookings)
+                    {
+                        <li class="period-item">
+                            <i class="bi bi-calendar-range text-primary" aria-hidden="true"></i>
+                            <span>@L.T("du", "from") <strong>@b.StartDate.ToString("dd/MM/yyyy")</strong> @L.T("au", "to") <strong>@b.EndDate.ToString("dd/MM/yyyy")</strong></span>
+                        </li>
+                    }
+                </ul>
+            </div>
         }
 
-        @if (!User.IsInRole("Admin"))
-        {
-            <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@Model.Id" class="btn btn-primary btn-lg">Réserver</a>
-        }
+        <div class="card p-3 p-md-4" id="reviews">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">
+                    <i class="bi bi-star-fill text-warning me-2" aria-hidden="true"></i>
+                    @L.T("Avis clients", "Customer reviews")
+                    <span class="badge-pill badge-soft-muted tabular-nums ms-1">@Model.Reviews.Count</span>
+                </h2>
+                @if (Model.Reviews.Count > 0)
+                {
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-navy fs-5 tabular-nums">@avgRating.ToString("0.0")</span>
+                        <span class="text-warning" aria-hidden="true">
+                            @for (var s = 1; s <= 5; s++)
+                            {
+                                <i class="bi @(s <= Math.Round(avgRating) ? "bi-star-fill" : "bi-star")"></i>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+
+            @if (TempData["ReviewSuccess"] is string revOk)
+            {
+                <div class="alert alert-success mb-3" role="status">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>@revOk</span>
+                </div>
+            }
+            @if (TempData["ReviewError"] is string revErr)
+            {
+                <div class="alert alert-danger mb-3" role="alert">
+                    <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i><span>@revErr</span>
+                </div>
+            }
+
+            @if (canReview)
+            {
+                <form asp-action="AddReview" method="post" class="p-3 rounded-3 bg-light border mb-4">
+                    <input type="hidden" name="carId" value="@Model.Id" />
+                    <div class="fw-semibold text-navy mb-2">
+                        @(myReview is null ? L.T("Laisser un avis", "Leave a review") : L.T("Modifier votre avis", "Update your review"))
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label d-block">@L.T("Votre note", "Your rating")</label>
+                        <div class="star-picker" role="radiogroup" aria-label="@L.T("Note sur 5", "Rating out of 5")">
+                            @for (var s = 5; s >= 1; s--)
+                            {
+                                var checkedAttr = myReview is not null ? (myReview.Rating == s) : (s == 5);
+                                <input type="radio" id="star-@s" name="rating" value="@s" checked="@checkedAttr" required />
+                                <label for="star-@s" title="@s / 5"><i class="bi bi-star-fill"></i></label>
+                            }
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reviewComment" class="form-label">@L.T("Commentaire", "Comment")</label>
+                        <textarea id="reviewComment" name="comment" class="form-control" rows="3" maxlength="500"
+                                  placeholder="@L.T("Partagez votre expérience avec ce véhicule...", "Share your experience with this car...")">@(myReview?.Comment ?? "")</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-send" aria-hidden="true"></i>
+                        @(myReview is null ? L.T("Publier l'avis", "Post review") : L.T("Mettre à jour", "Update review"))
+                    </button>
+                </form>
+            }
+            else if (User.IsInRole("Client"))
+            {
+                <p class="small text-muted bg-light border rounded-3 p-3 mb-4">
+                    <i class="bi bi-info-circle text-primary me-1" aria-hidden="true"></i>
+                    @L.T("Vous pourrez laisser un avis après avoir terminé une réservation de ce véhicule.", "You can leave a review after completing a rental of this vehicle.")
+                </p>
+            }
+
+            @if (Model.Reviews.Count == 0)
+            {
+                <p class="text-muted mb-0">@L.T("Aucun avis pour le moment.", "No reviews yet.")</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var rev in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                    {
+                        <article class="review-item">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <div>
+                                    <span class="fw-semibold text-navy">@(rev.User?.FullName ?? L.T("Client", "Client"))</span>
+                                    <span class="text-muted small ms-2 tabular-nums">@rev.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="text-warning small" aria-label="@rev.Rating / 5">
+                                        @for (var s = 1; s <= 5; s++)
+                                        {
+                                            <i class="bi @(s <= rev.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                        }
+                                    </span>
+                                    @if (rev.UserId == currentUserId || User.IsInRole("Admin"))
+                                    {
+                                        <form asp-action="DeleteReview" asp-route-id="@rev.Id" method="post" class="d-inline"
+                                              data-confirm="@L.T("Supprimer cet avis ?", "Delete this review?")">
+                                            <button type="submit" class="btn btn-link btn-sm text-danger p-0" aria-label="@L.T("Supprimer", "Delete")">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(rev.Comment))
+                            {
+                                <p class="mb-0 text-secondary small">@rev.Comment</p>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4 booking-sticky-card">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <div class="small text-muted fw-semibold text-uppercase">@Model.Category?.Name · @Model.Year</div>
+                    <h1 class="h2 mb-0">@Model.Brand @Model.Model</h1>
+                    @if (Model.Reviews.Count > 0)
+                    {
+                        <a href="#reviews" class="small text-decoration-none d-inline-flex align-items-center gap-1 mt-1">
+                            <i class="bi bi-star-fill text-warning" aria-hidden="true"></i>
+                            <span class="fw-semibold text-navy tabular-nums">@avgRating.ToString("0.0")</span>
+                            <span class="text-muted">(@Model.Reviews.Count @L.T("avis", "review(s)"))</span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-3">
+                @if (busyNow)
+                {
+                    <span class="badge-pill badge-soft-danger">
+                        <i class="bi bi-x-circle-fill" aria-hidden="true"></i> @L.T("Louée actuellement", "Currently rented")
+                    </span>
+                }
+                else
+                {
+                    <span class="badge-pill badge-soft-success">
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i> @L.T("Disponible aujourd'hui", "Available today")
+                    </span>
+                }
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border mb-4 d-flex align-items-baseline gap-2">
+                <span class="car-price-value fs-2">@Model.PricePerDay.ToString("0.##") DH</span>
+                <span class="text-muted fw-medium">/ @L.T("jour", "day")</span>
+            </div>
+
+            @if (!User.IsInRole("Admin"))
+            {
+                <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@Model.Id" class="btn btn-primary btn-lg w-100 mb-3">
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i> @L.T("Réserver", "Book now")
+                </a>
+            }
+
+            <div class="d-flex flex-column gap-2 small text-muted pt-2 border-top">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check text-success" aria-hidden="true"></i>
+                    <span>@L.T("Tarif clair affiché avant confirmation", "Clear total displayed before confirmation")</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clock-history text-primary" aria-hidden="true"></i>
+                    <span>@L.T("Annulation simple depuis votre espace client", "Easy cancellation from your bookings page")</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-file-earmark-pdf text-primary" aria-hidden="true"></i>
+                    <span>@L.T("Reçu / contrat imprimable inclus", "Printable PDF receipt & contract included")</span>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const booked = @Html.Raw(bookedRangesJson);
+            const isEn = @Json.Serialize(L.IsEn);
+            const isAdmin = @Json.Serialize(User.IsInRole("Admin"));
+            const bookUrlBase = @Json.Serialize(bookUrlBase);
+            const calEl = document.getElementById("availabilityCalendar");
+            const titleEl = document.getElementById("calTitle");
+            if (!calEl || !titleEl) return;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let viewYear = today.getFullYear();
+            let viewMonth = today.getMonth();
+
+            const locale = isEn ? "en-US" : "fr-FR";
+            const dayHeaders = isEn
+                ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                : ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+            function toIso(d) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, "0");
+                const day = String(d.getDate()).padStart(2, "0");
+                return `${y}-${m}-${day}`;
+            }
+
+            function isBooked(iso) {
+                return booked.some(b => iso >= b.start && iso < b.end);
+            }
+
+            function render() {
+                const monthDate = new Date(viewYear, viewMonth, 1);
+                titleEl.textContent = monthDate.toLocaleDateString(locale, { month: "long", year: "numeric" });
+
+                const startOffset = (monthDate.getDay() + 6) % 7; // Monday = 0
+                const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+                let html = '<div class="avail-grid">';
+                for (const h of dayHeaders) {
+                    html += `<div class="avail-head">${h}</div>`;
+                }
+                for (let i = 0; i < startOffset; i++) {
+                    html += '<div class="avail-cell avail-empty"></div>';
+                }
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const cellDate = new Date(viewYear, viewMonth, day);
+                    const iso = toIso(cellDate);
+                    const past = cellDate < today;
+                    const busy = !past && isBooked(iso);
+                    const isToday = cellDate.getTime() === today.getTime();
+
+                    if (past) {
+                        html += `<div class="avail-cell avail-past${isToday ? " avail-today" : ""}">${day}</div>`;
+                    } else if (busy) {
+                        html += `<div class="avail-cell avail-busy${isToday ? " avail-today" : ""}" title="${isEn ? "Booked" : "Réservée"}">${day}</div>`;
+                    } else if (!isAdmin) {
+                        html += `<a href="${bookUrlBase}&start=${iso}" class="avail-cell avail-free${isToday ? " avail-today" : ""}" title="${isEn ? "Click to book from " + iso : "Cliquer pour réserver dès le " + iso}">${day}</a>`;
+                    } else {
+                        html += `<div class="avail-cell avail-free${isToday ? " avail-today" : ""}">${day}</div>`;
+                    }
+                }
+                html += '</div>';
+                calEl.innerHTML = html;
+            }
+
+            document.getElementById("calPrev").addEventListener("click", () => {
+                viewMonth--;
+                if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                render();
+            });
+            document.getElementById("calNext").addEventListener("click", () => {
+                viewMonth++;
+                if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                render();
+            });
+            render();
+        })();
+    </script>
+}

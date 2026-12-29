@@ -1,33 +1,55 @@
-﻿@model PaginatedList<ClientListItem>
+@model PaginatedList<ClientListItem>
 @{
-    ViewData["Title"] = "Clients";
+    ViewData["Title"] = L.T("Clients", "Clients");
 }
 
-<h1 class="mb-3">Clients</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Clients", "Clients")</h1>
+        <p class="page-header-subtitle">@L.T("Liste des comptes clients inscrits et de leur activité.", "Registered client accounts and booking activity.")</p>
+    </div>
+</div>
 
 @if (Model.TotalCount == 0)
 {
-    <p class="text-muted">Aucun client inscrit.</p>
+    <div class="empty-state">
+        <h2 class="h5 mb-2">@L.T("Aucun client inscrit", "No clients yet")</h2>
+        <p class="text-muted mb-0">@L.T("Les nouveaux clients apparaîtront ici automatiquement après inscription.", "New clients will appear here automatically after registering.")</p>
+    </div>
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Permis</th><th>Réservations</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var c in Model.Items)
-            {
-                <tr>
-                    <td>@c.FullName</td>
-                    <td>@c.Email</td>
-                    <td>@c.Phone</td>
-                    <td>@c.DriverLicenseNumber</td>
-                    <td>@c.ReservationCount</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                    <tr>
+                        <th>@L.T("Nom", "Name")</th>
+                        <th>@L.T("Email", "Email")</th>
+                        <th>@L.T("Téléphone", "Phone")</th>
+                        <th>@L.T("Permis", "License")</th>
+                        <th class="text-end">@L.T("Réservations", "Bookings")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-navy">
+                                <i class="bi bi-person-circle text-primary me-2" aria-hidden="true"></i>@c.FullName
+                            </td>
+                            <td>@c.Email</td>
+                            <td class="tabular-nums">@c.Phone</td>
+                            <td class="tabular-nums"><span class="badge-pill badge-soft-muted">@c.DriverLicenseNumber</span></td>
+                            <td class="text-end">
+                                <span class="badge-pill badge-soft-primary tabular-nums">@c.ReservationCount</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 }
 
 <partial name="_Pager" model="Model" />

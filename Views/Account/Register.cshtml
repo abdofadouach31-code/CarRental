@@ -1,47 +1,86 @@
-﻿@model RegisterViewModel
+@model RegisterViewModel
 @{
-    ViewData["Title"] = "Inscription";
+    ViewData["Title"] = L.T("Inscription", "Sign up");
 }
 
-<h1>Créer un compte</h1>
+<div class="card auth-wrapper my-md-4">
+    <div class="row g-0">
+        <div class="col-lg-5 auth-side-panel d-none d-lg-flex">
+            <div>
+                <div class="brand-mark mb-3" aria-hidden="true"><i class="bi bi-car-front-fill"></i></div>
+                <h2 class="h3 mb-3">@L.T("Rejoignez-nous en une minute", "Join in one minute")</h2>
+                <p class="mb-0">@L.T("Créez votre compte client pour réserver nos véhicules en ligne et retrouver tout votre historique en un seul endroit.", "Create your client account to book cars online and track all your bookings in one place.")</p>
+            </div>
+            <div class="d-flex flex-column gap-2 small text-white-50 pt-4">
+                <div><i class="bi bi-check2-circle text-warning me-2" aria-hidden="true"></i>@L.T("Inscription gratuite et rapide", "Fast, free registration")</div>
+                <div><i class="bi bi-tag text-warning me-2" aria-hidden="true"></i>@L.T("Tarifs clairs sans surprise", "Transparent rates, no surprises")</div>
+            </div>
+        </div>
+        <div class="col-lg-7 auth-form-panel">
+            <h1 class="h2 mb-1">@L.T("Créer un compte", "Create an account")</h1>
+            <p class="text-muted mb-4">@L.T("Renseignez vos informations pour commencer à réserver.", "Fill in your details to start booking.")</p>
 
-<form asp-action="Register" method="post" class="col-md-6">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-    <div class="mb-3">
-        <label asp-for="FullName" class="form-label"></label>
-        <input asp-for="FullName" class="form-control" />
-        <span asp-validation-for="FullName" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Phone" class="form-label"></label>
-        <input asp-for="Phone" class="form-control" />
-        <span asp-validation-for="Phone" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="DriverLicenseNumber" class="form-label"></label>
-        <input asp-for="DriverLicenseNumber" class="form-control" />
-        <span asp-validation-for="DriverLicenseNumber" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="ConfirmPassword" class="form-label"></label>
-        <input asp-for="ConfirmPassword" class="form-control" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-    </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="FullName" class="form-label">@L.T("Nom complet", "Full name")</label>
+                        <input asp-for="FullName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Email" class="form-label">@L.T("Email", "Email")</label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Phone" class="form-label">@L.T("Téléphone", "Phone")</label>
+                        <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="DriverLicenseNumber" class="form-label">@L.T("Numéro de permis", "Driver's license")</label>
+                        <input asp-for="DriverLicenseNumber" class="form-control" />
+                        <span asp-validation-for="DriverLicenseNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Password" class="form-label">@L.T("Mot de passe", "Password")</label>
+                        <div class="password-field-wrap">
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                            <button type="button" class="password-toggle-btn" data-password-toggle="Password"
+                                    aria-label="@L.T("Afficher le mot de passe", "Show password")" aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ConfirmPassword" class="form-label">@L.T("Confirmer le mot de passe", "Confirm password")</label>
+                        <div class="password-field-wrap">
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <button type="button" class="password-toggle-btn" data-password-toggle="ConfirmPassword"
+                                    aria-label="@L.T("Afficher le mot de passe", "Show password")" aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
 
-    <button class="btn btn-primary">S'inscrire</button>
-    <a asp-action="Login" class="btn btn-link">J'ai déjà un compte</a>
-</form>
+                <div class="d-grid mt-4 mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i> @L.T("S'inscrire", "Sign up")
+                    </button>
+                </div>
+                <p class="text-center text-muted small mb-0">
+                    @L.T("Vous avez déjà un compte ?", "Already have an account?")
+                    <a asp-action="Login" class="fw-semibold text-decoration-none">@L.T("Se connecter", "Sign in")</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,14 +1,25 @@
-﻿@model Car
+@model Car
 @{
     ViewData["Title"] = "Supprimer la voiture";
 }
 
-<h1>Supprimer la voiture</h1>
+<a asp-action="Index" class="back-link">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour aux voitures
+</a>
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
-<p>Voulez-vous vraiment supprimer <strong>@Model.Brand @Model.Model (@Model.Year)</strong> ?</p>
+<div class="card p-4 col-lg-6">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="confirm-modal-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
+        <h1 class="h3 mb-0">Supprimer la voiture</h1>
+    </div>
 
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button class="btn btn-danger">Supprimer</button>
-    <a asp-action="Index" class="btn btn-link">Annuler</a>
-</form>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <p class="mb-4">Voulez-vous vraiment supprimer <strong>@Model.Brand @Model.Model (@Model.Year)</strong> ? Cette action est définitive.</p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash" aria-hidden="true"></i> Supprimer
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+</div>

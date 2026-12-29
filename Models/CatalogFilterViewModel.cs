@@ -32,6 +32,8 @@ public class CatalogFilterViewModel
     [Display(Name = "au")]
     public DateTime? EndDate { get; set; }
 
+    public string? Sort { get; set; } = "price_asc";
+
     public int Page { get; set; } = 1;
 
     [BindNever]

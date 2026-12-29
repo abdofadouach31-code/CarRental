@@ -1,93 +1,155 @@
-﻿@model PaginatedList<Reservation>
+@model PaginatedList<Reservation>
 @{
-    ViewData["Title"] = "Réservations";
+    ViewData["Title"] = L.T("Réservations", "Reservations");
     var current = (ReservationStatus?)ViewBag.Status;
+    var pendingCount = (int)(ViewBag.PendingCount ?? 0);
 
     string BadgeClass(ReservationStatus s) => s switch
     {
-        ReservationStatus.Pending => "text-bg-warning",
-        ReservationStatus.Confirmed => "text-bg-primary",
-        ReservationStatus.Completed => "text-bg-success",
-        _ => "text-bg-secondary"
+        ReservationStatus.Pending => "badge-soft-warning",
+        ReservationStatus.Confirmed => "badge-soft-primary",
+        ReservationStatus.Completed => "badge-soft-success",
+        _ => "badge-soft-muted"
+    };
+
+    string BadgeIcon(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Pending => "bi-hourglass-split",
+        ReservationStatus.Confirmed => "bi-check-circle-fill",
+        ReservationStatus.Completed => "bi-flag-fill",
+        _ => "bi-x-circle"
     };
 }
 
-<h1 class="mb-3">Réservations</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Réservations", "Reservations")</h1>
+        <p class="page-header-subtitle">@L.T("Validez, terminez ou annulez les réservations des clients.", "Confirm, complete, or cancel client bookings.")</p>
+    </div>
+    <a asp-action="ExportCsv" asp-route-status="@current" class="btn btn-outline-secondary">
+        <i class="bi bi-download" aria-hidden="true"></i> @L.T("Exporter CSV", "Export CSV")
+    </a>
+</div>
 
 @if (TempData["Success"] is string success)
 {
-    <div class="alert alert-success">@success</div>
+    <div class="alert alert-success mb-4" role="status">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span>@success</span>
+    </div>
 }
 @if (TempData["Error"] is string error)
 {
-    <div class="alert alert-danger">@error</div>
+    <div class="alert alert-danger mb-4" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <span>@error</span>
+    </div>
 }
 
-<ul class="nav nav-pills mb-3">
+<ul class="nav status-tabs mb-4" role="tablist">
     <li class="nav-item">
-        <a class="nav-link @(current is null ? "active" : "")" asp-action="Index">Toutes</a>
+        <a class="nav-link @(current is null ? "active" : "")" asp-action="Index">@L.T("Toutes", "All")</a>
     </li>
-    @foreach (var item in Html.GetEnumSelectList<ReservationStatus>())
+    @foreach (var s in Enum.GetValues<ReservationStatus>())
     {
         <li class="nav-item">
-            <a class="nav-link @(current is not null && (int)current == int.Parse(item.Value) ? "active" : "")"
-               asp-action="Index" asp-route-status="@item.Value">@item.Text</a>
+            <a class="nav-link @(current == s ? "active" : "")" asp-action="Index" asp-route-status="@((int)s)">
+                @L.EnumText(s)
+                @if (s == ReservationStatus.Pending && pendingCount > 0)
+                {
+                    <span class="badge-pill badge-soft-warning tabular-nums ms-1">@pendingCount</span>
+                }
+            </a>
         </li>
     }
 </ul>
 
 @if (Model.TotalCount == 0)
 {
-    <p class="text-muted">Aucune réservation.</p>
+    <div class="empty-state">
+        <h2 class="h5 mb-2">@L.T("Aucune réservation", "No reservations")</h2>
+        <p class="text-muted mb-0">@L.T("Aucune réservation ne correspond au statut sélectionné.", "No reservations match the selected status.")</p>
+    </div>
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr><th>Client</th><th>Voiture</th><th>Du</th><th>Au</th><th>Total</th><th>Statut</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var r in Model.Items)
-            {
-                <tr>
-                    <td>@r.User?.FullName<br /><small class="text-muted">@r.User?.Email</small></td>
-                    <td>@r.Car?.Brand @r.Car?.Model</td>
-                    <td>@r.StartDate.ToString("dd/MM/yyyy")</td>
-                    <td>@r.EndDate.ToString("dd/MM/yyyy")</td>
-                    <td>@r.TotalPrice.ToString("0.##") DH</td>
-                    <td><span class="badge @BadgeClass(r.Status)">@Html.DisplayFor(_ => r.Status)</span></td>
-                    <td class="text-end">
-                        @if (r.Status is ReservationStatus.Pending or ReservationStatus.Confirmed)
-                        {
-                            <form asp-action="SetStatus" asp-route-id="@r.Id" asp-route-status="@current"
-                                  asp-route-page="@Model.PageIndex" method="post" class="d-inline-flex gap-1">
-                                @if (r.Status == ReservationStatus.Pending)
-                                {
-                                    <button name="newStatus" value="@ReservationStatus.Confirmed" class="btn btn-sm btn-success">Confirmer</button>
-                                }
-                                else
-                                {
-                                    <button name="newStatus" value="@ReservationStatus.Completed" class="btn btn-sm btn-success">Terminer</button>
-                                }
-                                <button name="newStatus" value="@ReservationStatus.Cancelled" class="btn btn-sm btn-outline-danger"
-                                        data-confirm="Annuler cette réservation ?">
-                                        Annuler
-                                </button>
-                            </form>
-                        }
-                        else if (r.Status == ReservationStatus.Cancelled)
-                        {
-                            <form asp-action="Delete" asp-route-id="@r.Id" asp-route-status="@current"
-                                  asp-route-page="@Model.PageIndex" method="post"
-                              data-confirm="Supprimer définitivement cette réservation ?">
-                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-                            </form>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                    <tr>
+                        <th>@L.T("Client", "Client")</th>
+                        <th>@L.T("Voiture", "Car")</th>
+                        <th>@L.T("Du", "From")</th>
+                        <th>@L.T("Au", "To")</th>
+                        <th>@L.T("Total", "Total")</th>
+                        <th>@L.T("Statut", "Status")</th>
+                        <th class="text-end">@L.T("Actions", "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-navy">@r.User?.FullName</div>
+                                <div class="small text-muted">@r.User?.Email</div>
+                            </td>
+                            <td class="fw-medium">@r.Car?.Brand @r.Car?.Model</td>
+                            <td class="tabular-nums">@r.StartDate.ToString("dd/MM/yyyy")</td>
+                            <td class="tabular-nums">@r.EndDate.ToString("dd/MM/yyyy")</td>
+                            <td class="fw-semibold tabular-nums">@r.TotalPrice.ToString("0.##") DH</td>
+                            <td>
+                                <span class="badge-pill @BadgeClass(r.Status)">
+                                    <i class="bi @BadgeIcon(r.Status)" aria-hidden="true"></i>
+                                    @L.EnumText(r.Status)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 align-items-center">
+                                    <a asp-controller="Reservations" asp-action="Receipt" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary" title="@L.T("Reçu PDF", "PDF Receipt")">
+                                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                                    </a>
+                                    @if (r.Status is ReservationStatus.Pending or ReservationStatus.Confirmed)
+                                    {
+                                        <form asp-action="SetStatus" asp-route-id="@r.Id" asp-route-status="@current"
+                                              asp-route-page="@Model.PageIndex" method="post" class="d-inline-flex gap-1">
+                                            @if (r.Status == ReservationStatus.Pending)
+                                            {
+                                                <button type="submit" name="newStatus" value="@ReservationStatus.Confirmed" class="btn btn-sm btn-success">
+                                                    <i class="bi bi-check-lg" aria-hidden="true"></i> @L.T("Confirmer", "Confirm")
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" name="newStatus" value="@ReservationStatus.Completed" class="btn btn-sm btn-success">
+                                                    <i class="bi bi-flag" aria-hidden="true"></i> @L.T("Terminer", "Complete")
+                                                </button>
+                                            }
+                                            <button type="submit" name="newStatus" value="@ReservationStatus.Cancelled" class="btn btn-sm btn-outline-danger"
+                                                    data-confirm="@L.T("Annuler cette réservation ?", "Cancel this reservation?")">
+                                                <i class="bi bi-x-lg" aria-hidden="true"></i> @L.T("Annuler", "Cancel")
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (r.Status == ReservationStatus.Cancelled)
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@r.Id" asp-route-status="@current"
+                                              asp-route-page="@Model.PageIndex" method="post" class="d-inline"
+                                              data-confirm="@L.T("Supprimer définitivement cette réservation ?", "Permanently delete this reservation?")">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash" aria-hidden="true"></i> @L.T("Supprimer", "Delete")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 }
 
 <partial name="_Pager" model="Model" />

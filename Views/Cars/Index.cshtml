@@ -1,56 +1,99 @@
-﻿@model PaginatedList<Car>
+@model PaginatedList<Car>
 @{
-    ViewData["Title"] = "Voitures";
+    ViewData["Title"] = L.T("Voitures", "Cars");
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Voitures</h1>
-    <a asp-action="Create" class="btn btn-primary">Ajouter</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Voitures", "Cars")</h1>
+        <p class="page-header-subtitle">@L.T("Gérez votre flotte, les tarifs et la disponibilité.", "Manage your fleet, pricing, and availability.")</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> @L.T("Ajouter", "Add car")
+    </a>
 </div>
 
 @if (Model.TotalCount == 0)
 {
-    <p class="text-muted">Aucune voiture pour le moment.</p>
+    <div class="empty-state">
+        <h2 class="h5 mb-2">@L.T("Aucune voiture pour le moment", "No cars yet")</h2>
+        <p class="text-muted mb-3">@L.T("Ajoutez votre premier véhicule pour qu'il apparaisse dans le catalogue.", "Add your first vehicle so it appears in the catalog.")</p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> @L.T("Ajouter une voiture", "Add a car")
+        </a>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>Voiture</th>
-                    <th>Catégorie</th>
-                    <th>Prix / jour</th>
-                    <th>Active</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var c in Model.Items)
-                {
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
                     <tr>
-                        <td>
-                            @if (c.ImagePath is not null)
-                            {
-                                <img src="@c.ImagePath" alt="@c.Brand @c.Model" style="height:40px" />
-                            }
-                        </td>
-                        <td>@c.Brand @c.Model (@c.Year)</td>
-                        <td>@c.Category?.Name</td>
-                        <td>@c.PricePerDay.ToString("0.##") DH</td>
-                        <td>@(c.IsActive ? "Oui" : "Non")</td>
-                        <td class="text-end">
-                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
-                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
-                                  data-confirm="Supprimer @c.Brand @c.Model ? Cette action est définitive.">
-                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-                            </form>
-                        </td>
+                        <th>@L.T("Image", "Photo")</th>
+                        <th>@L.T("Voiture", "Car")</th>
+                        <th>@L.T("Catégorie", "Category")</th>
+                        <th>@L.T("Prix / jour", "Rate / day")</th>
+                        <th>@L.T("Active", "Active")</th>
+                        <th class="text-end">@L.T("Actions", "Actions")</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                @if (c.ImagePath is not null)
+                                {
+                                    <img src="@c.ImagePath" alt="@c.Brand @c.Model" class="car-thumb" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="car-thumb-placeholder" aria-hidden="true">
+                                        <i class="bi bi-car-front"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-navy">@c.Brand @c.Model</div>
+                                <div class="small text-muted tabular-nums">@c.Year · @c.Seats @L.T("places", "seats")</div>
+                            </td>
+                            <td>
+                                <span class="badge-pill badge-soft-muted">@c.Category?.Name</span>
+                            </td>
+                            <td class="fw-semibold tabular-nums">@c.PricePerDay.ToString("0.##") DH</td>
+                            <td>
+                                @if (c.IsActive)
+                                {
+                                    <span class="badge-pill badge-soft-success">
+                                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i> @L.T("Oui", "Yes")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-pill badge-soft-muted">
+                                        <i class="bi bi-dash-circle" aria-hidden="true"></i> @L.T("Non", "No")
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> @L.T("Modifier", "Edit")
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                          data-confirm="@L.T($"Supprimer {c.Brand} {c.Model} ? Cette action est définitive.", $"Delete {c.Brand} {c.Model}? This action is permanent.")">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> @L.T("Supprimer", "Delete")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 }
 

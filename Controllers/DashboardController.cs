@@ -1,5 +1,5 @@
-﻿using System.Globalization;
-using CarRental.Models;
+﻿using CarRental.Models;
+using CarRental.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Controllers;
 
 [Authorize(Roles = "Admin")]
-public class DashboardController(AppDbContext db) : Controller
+public class DashboardController(AppDbContext db, ILang lang) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -24,6 +24,9 @@ public class DashboardController(AppDbContext db) : Controller
             ActiveReservations = await db.Reservations.CountAsync(r =>
                 (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Confirmed)
                 && r.EndDate >= today),
+
+            PendingReservations = await db.Reservations.CountAsync(r =>
+                r.Status == ReservationStatus.Pending),
 
             MonthlyRevenue = await counted
                 .Where(r => r.StartDate >= monthStart && r.StartDate < monthStart.AddMonths(1))
@@ -50,15 +53,16 @@ public class DashboardController(AppDbContext db) : Controller
         var perMonth = await counted
             .Where(r => r.StartDate >= first && r.StartDate < end)
             .GroupBy(r => new { r.StartDate.Year, r.StartDate.Month })
-            .Select(g => new { g.Key.Year, g.Key.Month, Count = g.Count() })
+            .Select(g => new { g.Key.Year, g.Key.Month, Count = g.Count(), Revenue = g.Sum(x => x.TotalPrice) })
             .ToListAsync();
 
-        var french = new CultureInfo("fr-FR");
+        var culture = lang.Culture;
         for (var month = first; month < end; month = month.AddMonths(1))
         {
-            model.MonthLabels.Add(month.ToString("MMM yyyy", french));
-            model.MonthCounts.Add(perMonth
-                .FirstOrDefault(x => x.Year == month.Year && x.Month == month.Month)?.Count ?? 0);
+            model.MonthLabels.Add(month.ToString("MMM yyyy", culture));
+            var entry = perMonth.FirstOrDefault(x => x.Year == month.Year && x.Month == month.Month);
+            model.MonthCounts.Add(entry?.Count ?? 0);
+            model.MonthRevenues.Add(entry?.Revenue ?? 0m);
         }
 
         return View(model);

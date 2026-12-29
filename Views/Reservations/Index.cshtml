@@ -1,50 +1,178 @@
-﻿@model List<Reservation>
+@model List<Reservation>
 @{
-    ViewData["Title"] = "Mes réservations";
+    ViewData["Title"] = L.T("Mes réservations", "My Bookings");
+    var showCancelled = (bool)(ViewBag.ShowCancelled ?? false);
+    var cancelledCount = (int)(ViewBag.CancelledCount ?? 0);
+
+    string StatusBadgeClass(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Pending => "badge-soft-warning",
+        ReservationStatus.Confirmed => "badge-soft-primary",
+        ReservationStatus.Completed => "badge-soft-success",
+        _ => "badge-soft-muted"
+    };
+
+    string StatusIcon(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Pending => "bi-hourglass-split",
+        ReservationStatus.Confirmed => "bi-check-circle-fill",
+        ReservationStatus.Completed => "bi-flag-fill",
+        _ => "bi-x-circle"
+    };
 }
 
-<h1 class="mb-3">Mes réservations</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-header-title">@L.T("Mes réservations", "My Bookings")</h1>
+        <p class="page-header-subtitle">@L.T("Suivez vos demandes, téléchargez vos reçus et gérez vos réservations à venir.", "Track your requests, print receipts, and manage upcoming bookings.")</p>
+    </div>
+    <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> @L.T("Nouvelle réservation", "New booking")
+    </a>
+</div>
 
 @if (TempData["Success"] is string success)
 {
-    <div class="alert alert-success">@success</div>
+    <div class="alert alert-success mb-4" role="status">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span>@success</span>
+    </div>
 }
 @if (TempData["Error"] is string error)
 {
-    <div class="alert alert-danger">@error</div>
+    <div class="alert alert-danger mb-4" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <span>@error</span>
+    </div>
+}
+
+@if (cancelledCount > 0 || showCancelled)
+{
+    <ul class="nav status-tabs mb-4">
+        <li class="nav-item">
+            <a class="nav-link @(!showCancelled ? "active" : "")" asp-action="Index" asp-route-showCancelled="false">
+                @L.T("Actives & terminées", "Active & completed")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(showCancelled ? "active" : "")" asp-action="Index" asp-route-showCancelled="true">
+                @L.T("Toutes (incl. annulées)", "All (incl. cancelled)")
+                <span class="badge-pill badge-soft-muted tabular-nums ms-1">@cancelledCount</span>
+            </a>
+        </li>
+    </ul>
 }
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Vous n'avez pas encore de réservation.</p>
-    <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">Voir nos voitures</a>
+    <div class="empty-state">
+        <svg viewBox="0 0 200 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="44" y="28" width="112" height="82" rx="14" fill="#EFF6FF" stroke="#2563EB" stroke-width="3" />
+            <rect x="44" y="28" width="112" height="24" rx="14" fill="#2563EB" />
+            <rect x="68" y="18" width="10" height="20" rx="5" fill="#0B1F3A" />
+            <rect x="122" y="18" width="10" height="20" rx="5" fill="#0B1F3A" />
+            <rect x="66" y="68" width="22" height="8" rx="4" fill="#CBD5E1" />
+            <rect x="96" y="68" width="38" height="8" rx="4" fill="#CBD5E1" />
+            <rect x="66" y="86" width="52" height="8" rx="4" fill="#E2E8F0" />
+        </svg>
+        <h2 class="h5 mb-2">@L.T("Vous n'avez pas encore de réservation", "You don't have any bookings yet")</h2>
+        <p class="text-muted mb-3">@L.T("Parcourez notre catalogue pour choisir la voiture adaptée à votre prochain trajet.", "Browse our catalog to find the right car for your next trip.")</p>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-car-front" aria-hidden="true"></i> @L.T("Voir nos voitures", "Browse our cars")
+        </a>
+    </div>
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr><th>Voiture</th><th>Du</th><th>Au</th><th>Total</th><th>Statut</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var r in Model)
-            {
-                <tr>
-                    <td>@r.Car?.Brand @r.Car?.Model</td>
-                    <td>@r.StartDate.ToString("dd/MM/yyyy")</td>
-                    <td>@r.EndDate.ToString("dd/MM/yyyy")</td>
-                    <td>@r.TotalPrice.ToString("0.##") DH</td>
-                    <td>@Html.DisplayFor(_ => r.Status)</td>
-                    <td class="text-end">
+    <div class="card overflow-hidden d-none d-md-block">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                    <tr>
+                        <th>@L.T("Voiture", "Car")</th>
+                        <th>@L.T("Du", "From")</th>
+                        <th>@L.T("Au", "To")</th>
+                        <th>@L.T("Total", "Total")</th>
+                        <th>@L.T("Statut", "Status")</th>
+                        <th class="text-end">@L.T("Actions", "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-navy">@r.Car?.Brand @r.Car?.Model</td>
+                            <td class="tabular-nums">@r.StartDate.ToString("dd/MM/yyyy")</td>
+                            <td class="tabular-nums">@r.EndDate.ToString("dd/MM/yyyy")</td>
+                            <td class="fw-semibold tabular-nums">@r.TotalPrice.ToString("0.##") DH</td>
+                            <td>
+                                <span class="badge-pill @StatusBadgeClass(r.Status)">
+                                    <i class="bi @StatusIcon(r.Status)" aria-hidden="true"></i>
+                                    @L.EnumText(r.Status)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Receipt" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary" title="@L.T("Reçu PDF", "PDF Receipt")">
+                                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> @L.T("Reçu", "Receipt")
+                                    </a>
+                                    @if (r.Status == ReservationStatus.Completed && r.CarId > 0)
+                                    {
+                                        <a asp-controller="Catalog" asp-action="Details" asp-route-id="@r.CarId" asp-fragment="reviews" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-star" aria-hidden="true"></i> @L.T("Avis", "Review")
+                                        </a>
+                                    }
+                                    @if (r.CanCancel)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@r.Id" method="post" class="d-inline"
+                                              data-confirm="@L.T("Annuler cette réservation ?", "Cancel this booking?")">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-lg" aria-hidden="true"></i> @L.T("Annuler", "Cancel")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column gap-3 d-md-none">
+        @foreach (var r in Model)
+        {
+            <article class="card p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <h2 class="h6 mb-0">@r.Car?.Brand @r.Car?.Model</h2>
+                    <span class="badge-pill @StatusBadgeClass(r.Status)">
+                        <i class="bi @StatusIcon(r.Status)" aria-hidden="true"></i>
+                        @L.EnumText(r.Status)
+                    </span>
+                </div>
+                <div class="small text-muted d-flex align-items-center gap-2 mb-2 tabular-nums">
+                    <i class="bi bi-calendar-range text-primary" aria-hidden="true"></i>
+                    <span>@r.StartDate.ToString("dd/MM/yyyy") &rarr; @r.EndDate.ToString("dd/MM/yyyy")</span>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                    <span class="fw-bold tabular-nums">@r.TotalPrice.ToString("0.##") DH</span>
+                    <div class="d-flex gap-1">
+                        <a asp-action="Receipt" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> @L.T("Reçu", "Receipt")
+                        </a>
                         @if (r.CanCancel)
                         {
                             <form asp-action="Cancel" asp-route-id="@r.Id" method="post"
-                                  data-confirm="Annuler cette réservation ?">
-                                <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                                  data-confirm="@L.T("Annuler cette réservation ?", "Cancel this booking?")">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i> @L.T("Annuler", "Cancel")
+                                </button>
                             </form>
                         }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
 }

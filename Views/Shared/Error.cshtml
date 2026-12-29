@@ -1,9 +1,19 @@
-﻿@{
+@{
     ViewData["Title"] = "Erreur";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-1 text-muted">500</h1>
-    <p class="lead">Une erreur est survenue de notre côté. Réessayez dans un instant.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l'accueil</a>
+<div class="card error-state">
+    <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto" aria-hidden="true">
+        <circle cx="110" cy="70" r="56" fill="#FEF2F2" />
+        <path d="M110 34L154 106H66L110 34Z" fill="#FFFFFF" stroke="#DC2626" stroke-width="4" stroke-linejoin="round" />
+        <path d="M110 58V78" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
+        <circle cx="110" cy="91" r="3.5" fill="#DC2626" />
+    </svg>
+    <div class="error-code mb-2">500</div>
+    <p class="lead text-muted mb-4">Une erreur est survenue de notre côté. Réessayez dans un instant.</p>
+    <div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+            <i class="bi bi-house-door" aria-hidden="true"></i> Retour à l'accueil
+        </a>
+    </div>
 </div>
